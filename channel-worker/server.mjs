@@ -36,6 +36,22 @@ if (!WORKER_SECRET) {
 
 let sock = null;
 let whatsappConnected = false;
+let resolvedChannelJid = CHANNEL_JID;
+
+async function resolveChannelJidFromInvite() {
+  if (resolvedChannelJid || !CHANNEL_URL || !sock) return;
+  const match = CHANNEL_URL.match(/whatsapp\.com\/channel\/([A-Za-z0-9_-]+)/i);
+  if (!match) return;
+  try {
+    const meta = await sock.newsletterMetadata("invite", match[1]);
+    if (meta?.id) {
+      resolvedChannelJid = meta.id;
+      console.log(`[Operator Worker] Auto-resolved WHATSAPP_CHANNEL_JID=${resolvedChannelJid}`);
+    }
+  } catch (err) {
+    console.warn("[Operator Worker] Could not auto-resolve Channel JID:", err?.message || err);
+  }
+}
 
 async function startWhatsAppOperatorSession() {
   fs.mkdirSync(AUTH_DIR, { recursive: true });
@@ -60,6 +76,7 @@ async function startWhatsAppOperatorSession() {
     if (connection === "open") {
       whatsappConnected = true;
       console.log("[Operator Worker] WhatsApp session connected.");
+      void resolveChannelJidFromInvite();
     } else if (connection === "close") {
       whatsappConnected = false;
       const code = lastDisconnect?.error?.output?.statusCode;
@@ -113,7 +130,7 @@ const server = http.createServer(async (req, res) => {
       JSON.stringify({
         ok: true,
         whatsappConnected,
-        channelJidConfigured: Boolean(CHANNEL_JID),
+        channelJidConfigured: Boolean(resolvedChannelJid),
         channelUrl: CHANNEL_URL || null,
       })
     );
@@ -141,7 +158,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      if (!CHANNEL_JID) {
+      if (!resolvedChannelJid) {
         res.writeHead(503);
         res.end(
           JSON.stringify({
@@ -161,7 +178,7 @@ const server = http.createServer(async (req, res) => {
 
       // Send animated WebP sticker (with optional EXIF 0x5741 metadata already embedded)
       // to the operator's WhatsApp Channel (@newsletter JID).
-      const sent = await sock.sendMessage(CHANNEL_JID, {
+      const sent = await sock.sendMessage(resolvedChannelJid, {
         sticker: webpBuffer,
         isAnimated: true,
       });
