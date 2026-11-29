@@ -7,20 +7,18 @@ import makeWASocket, {
   fetchLatestBaileysVersion,
   useMultiFileAuthState,
 } from "@whiskeysockets/baileys";
-import qrcode from "qrcode-terminal";
+import qrcodeTerminal from "qrcode-terminal";
+import QRCode from "qrcode";
 
 /**
  * ISOLATED PERSISTENT OPERATOR WORKER — WhatsApp Channel Sticker Publisher
  *
  * IMPORTANT RISK & ARCHITECTURE NOTES:
  * 1. Runs ONLY on a persistent VPS / container (Railway, Fly.io, Render, etc.).
- * 2. Authenticates ONE operator-owned WhatsApp account via QR in the server logs
+ * 2. Authenticates ONE operator-owned WhatsApp account via QR (in logs or /qr?secret=...)
  *    (end-users NEVER connect or authenticate their WhatsApp accounts).
  * 3. Unofficial WhatsApp Web protocol automation violates WhatsApp Terms of Service
  *    and carries account/Channel ban risk if spam or abusive content is posted.
- * 4. Sound playback inside WhatsApp Channels depends on WhatsApp's server/client
- *    support for newsletter sticker/audio attachments and is not guaranteed across
- *    all client versions.
  */
 
 const PORT = Number(process.env.PORT || 4001);
@@ -37,6 +35,7 @@ if (!WORKER_SECRET) {
 let sock = null;
 let whatsappConnected = false;
 let resolvedChannelJid = CHANNEL_JID;
+let latestQrString = null;
 
 async function resolveChannelJidFromInvite() {
   if (resolvedChannelJid || !CHANNEL_URL || !sock) return;
@@ -46,10 +45,15 @@ async function resolveChannelJidFromInvite() {
     const meta = await sock.newsletterMetadata("invite", match[1]);
     if (meta?.id) {
       resolvedChannelJid = meta.id;
-      console.log(`[Operator Worker] Auto-resolved WHATSAPP_CHANNEL_JID=${resolvedChannelJid}`);
+      console.log(
+        `[Operator Worker] Auto-resolved WHATSAPP_CHANNEL_JID=${resolvedChannelJid}`
+      );
     }
   } catch (err) {
-    console.warn("[Operator Worker] Could not auto-resolve Channel JID:", err?.message || err);
+    console.warn(
+      "[Operator Worker] Could not auto-resolve Channel JID:",
+      err?.message || err
+    );
   }
 }
 
@@ -70,10 +74,14 @@ async function startWhatsAppOperatorSession() {
   sock.ev.on("connection.update", (update) => {
     const { connection, lastDisconnect, qr } = update;
     if (qr) {
-      console.log("\n[Operator Setup] Scan this QR code with your dedicated publisher WhatsApp account:");
-      qrcode.generate(qr, { small: true });
+      latestQrString = qr;
+      console.log(
+        "\n[Operator Setup] Scan QR via /qr?secret=<CHANNEL_WORKER_SECRET> or below:"
+      );
+      qrcodeTerminal.generate(qr, { small: true });
     }
     if (connection === "open") {
+      latestQrString = null;
       whatsappConnected = true;
       console.log("[Operator Worker] WhatsApp session connected.");
       void resolveChannelJidFromInvite();
@@ -81,12 +89,21 @@ async function startWhatsAppOperatorSession() {
       whatsappConnected = false;
       const code = lastDisconnect?.error?.output?.statusCode;
       const shouldReconnect = code !== DisconnectReason.loggedOut;
-      console.warn(`[Operator Worker] Disconnected (code=${code}). Reconnect=${shouldReconnect}`);
+      console.warn(
+        `[Operator Worker] Disconnected (code=${code}). Reconnect=${shouldReconnect}`
+      );
       if (shouldReconnect) {
         setTimeout(() => void startWhatsAppOperatorSession(), 4000);
       }
     }
   });
+}
+
+function timingSafeMatch(aStr, bStr) {
+  const a = Buffer.from(aStr || "", "utf8");
+  const b = Buffer.from(bStr || "", "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
 }
 
 function verifyHmac(timestampSec, rawBody, signatureHex) {
@@ -97,10 +114,7 @@ function verifyHmac(timestampSec, rawBody, signatureHex) {
     .createHmac("sha256", WORKER_SECRET)
     .update(`${timestampSec}.${rawBody}`)
     .digest("hex");
-  const a = Buffer.from(signatureHex || "", "utf8");
-  const b = Buffer.from(expected, "utf8");
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+  return timingSafeMatch(signatureHex, expected);
 }
 
 function readJsonBody(req, maxBytes = 3 * 1024 * 1024) {
@@ -122,9 +136,10 @@ function readJsonBody(req, maxBytes = 3 * 1024 * 1024) {
 }
 
 const server = http.createServer(async (req, res) => {
-  res.setHeader("Content-Type", "application/json");
+  const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
 
-  if (req.method === "GET" && req.url === "/health") {
+  if (req.method === "GET" && (reqUrl.pathname === "/" || reqUrl.pathname === "/health")) {
+    res.setHeader("Content-Type", "application/json");
     res.writeHead(200);
     res.end(
       JSON.stringify({
@@ -137,7 +152,44 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.method === "POST" && req.url === "/publish") {
+  // Clean browser-scannable QR page protected by CHANNEL_WORKER_SECRET
+  if (req.method === "GET" && reqUrl.pathname === "/qr") {
+    const provided = reqUrl.searchParams.get("secret") || "";
+    if (!timingSafeMatch(provided, WORKER_SECRET)) {
+      res.setHeader("Content-Type", "text/plain");
+      res.writeHead(401);
+      res.end("Unauthorized: pass ?secret=<CHANNEL_WORKER_SECRET>");
+      return;
+    }
+
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.writeHead(200);
+    if (whatsappConnected) {
+      res.end(
+        `<html><body style="font-family:sans-serif;text-align:center;padding:40px;background:#FFF9EC;color:#17172D"><h2>WhatsApp Connected!</h2><p>Channel JID: <code>${resolvedChannelJid || "pending"}</code></p></body></html>`
+      );
+      return;
+    }
+    if (!latestQrString) {
+      res.end(
+        `<html><head><meta http-equiv="refresh" content="3"></head><body style="font-family:sans-serif;text-align:center;padding:40px;background:#FFF9EC;color:#17172D"><h2>Waiting for QR code...</h2><p>Refreshing automatically every 3 seconds.</p></body></html>`
+      );
+      return;
+    }
+    const svg = await QRCode.toString(latestQrString, {
+      type: "svg",
+      width: 320,
+      margin: 2,
+    });
+    res.end(
+      `<html><head><meta http-equiv="refresh" content="15"></head><body style="font-family:sans-serif;text-align:center;padding:32px;background:#FFF9EC;color:#17172D"><h2>Scan with WhatsApp → Linked Devices</h2><div style="display:inline-block;background:#fff;padding:16px;border:3px solid #17172D;border-radius:16px">${svg}</div><p>Refreshes every 15s until connected.</p></body></html>`
+    );
+    return;
+  }
+
+  res.setHeader("Content-Type", "application/json");
+
+  if (req.method === "POST" && reqUrl.pathname === "/publish") {
     try {
       const rawBody = await readJsonBody(req);
       const ts = String(req.headers["x-wss-timestamp"] || "");
@@ -152,7 +204,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(503);
         res.end(
           JSON.stringify({
-            error: "Operator WhatsApp session is offline. Scan QR in worker logs.",
+            error: "Operator WhatsApp session is offline. Scan QR via /qr.",
           })
         );
         return;
@@ -176,8 +228,6 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      // Send animated WebP sticker (with optional EXIF 0x5741 metadata already embedded)
-      // to the operator's WhatsApp Channel (@newsletter JID).
       const sent = await sock.sendMessage(resolvedChannelJid, {
         sticker: webpBuffer,
         isAnimated: true,
@@ -207,7 +257,7 @@ const server = http.createServer(async (req, res) => {
   res.end(JSON.stringify({ error: "Not found" }));
 });
 
-server.listen(PORT, () => {
-  console.log(`[Operator Worker] Listening on port ${PORT}`);
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`[Operator Worker] Listening on 0.0.0.0:${PORT}`);
   void startWhatsAppOperatorSession();
 });
