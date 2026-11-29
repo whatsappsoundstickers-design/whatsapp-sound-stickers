@@ -38,13 +38,13 @@ export async function POST(req: NextRequest) {
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       "unknown-ip";
 
-    // Strict IP rate limit to protect the operator WhatsApp Channel from spam/bans
-    const rate = await checkRateLimit(`wss:rl:channel:${ip}`, 3, 3600);
+    // IP rate limit to protect the operator WhatsApp Channel from spam/bans
+    const rate = await checkRateLimit(`wss:rl:channel:${ip}`, 15, 3600);
     if (!rate.allowed) {
       return NextResponse.json(
         {
           error:
-            "Channel publish rate limit reached (max 3/hour). Please try again later.",
+            "Channel publish rate limit reached (max 15/hour). Please try again later.",
         },
         { status: 429 }
       );
