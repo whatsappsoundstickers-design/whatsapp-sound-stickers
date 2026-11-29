@@ -11,7 +11,10 @@ import makeWASocket, {
 } from "@whiskeysockets/baileys";
 import qrcodeTerminal from "qrcode-terminal";
 import QRCode from "qrcode";
-import { encodeAudioStickerMessage } from "./audio-sticker.mjs";
+import {
+  encodeAudioStickerMessage,
+  inspectProtobufWire,
+} from "./audio-sticker.mjs";
 
 /**
  * ISOLATED PERSISTENT OPERATOR WORKER — WhatsApp Channel Sticker Publisher
@@ -192,6 +195,57 @@ const server = http.createServer(async (req, res) => {
 
   res.setHeader("Content-Type", "application/json");
 
+  if (req.method === "GET" && reqUrl.pathname === "/inspect-channel") {
+    const provided = reqUrl.searchParams.get("secret") || "";
+    if (!timingSafeMatch(provided, WORKER_SECRET)) {
+      res.writeHead(401);
+      res.end(JSON.stringify({ error: "Unauthorized" }));
+      return;
+    }
+    if (!whatsappConnected || !sock) {
+      res.writeHead(503);
+      res.end(JSON.stringify({ error: "WhatsApp not connected" }));
+      return;
+    }
+    try {
+      const invite = reqUrl.searchParams.get("invite") || "";
+      const count = Math.min(20, Math.max(1, Number(reqUrl.searchParams.get("count") || 5)));
+      let targetJid = resolvedChannelJid;
+      let meta = null;
+      if (invite) {
+        meta = await sock.newsletterMetadata("invite", invite);
+        if (meta?.id) targetJid = meta.id;
+      }
+      if (!targetJid) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ error: "No channel JID resolved" }));
+        return;
+      }
+      const resNode = await sock.newsletterFetchMessages(targetJid, count);
+      const updatesNode = Array.isArray(resNode?.content)
+        ? resNode.content.find((c) => c.tag === "message_updates") || resNode.content[0]
+        : null;
+      const msgNodes = Array.isArray(updatesNode?.content) ? updatesNode.content : [];
+      const messages = msgNodes.map((n) => {
+        const children = Array.isArray(n.content) ? n.content : [];
+        const pt = children.find((c) => c.tag === "plaintext");
+        const wire = pt?.content ? inspectProtobufWire(pt.content) : null;
+        return {
+          tag: n.tag,
+          attrs: n.attrs,
+          childTags: children.map((c) => ({ tag: c.tag, attrs: c.attrs })),
+          wire,
+        };
+      });
+      res.writeHead(200);
+      res.end(JSON.stringify({ ok: true, targetJid, meta, messages }, null, 2));
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }));
+    }
+    return;
+  }
+
   if (req.method === "POST" && reqUrl.pathname === "/publish") {
     try {
       const rawBody = await readJsonBody(req);
@@ -308,6 +362,10 @@ const server = http.createServer(async (req, res) => {
         });
 
         const ack = await ackPromise;
+        console.log(
+          "[Operator Worker] Sound sticker ack:",
+          JSON.stringify(ack || null)
+        );
         if (ack?.attrs?.error) {
           throw new Error(
             `WhatsApp rejected channel sound sticker (ack error ${ack.attrs.error}).`

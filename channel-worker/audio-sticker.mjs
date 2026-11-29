@@ -123,3 +123,54 @@ export function decodeAudioStickerMessage(bytes) {
 
   return { stickerMessage, premium, emojis, audioMessage };
 }
+
+/**
+ * Recursively dumps raw protobuf wire fields (without needing updated .proto).
+ */
+export function inspectProtobufWire(bytes, depth = 0, maxDepth = 4) {
+  const reader = protobuf.Reader.create(Buffer.from(bytes));
+  const fields = [];
+  while (reader.pos < reader.len) {
+    let tag;
+    try {
+      tag = reader.uint32();
+    } catch {
+      return null;
+    }
+    const fieldNo = tag >>> 3;
+    const wireType = tag & 7;
+    if (fieldNo === 0) return null;
+    if (wireType === 0) {
+      const val = reader.int64();
+      fields.push({ field: fieldNo, wire: "varint", value: val.toString() });
+    } else if (wireType === 1) {
+      reader.skipType(1);
+      fields.push({ field: fieldNo, wire: "fixed64" });
+    } else if (wireType === 2) {
+      const slice = reader.bytes();
+      const buf = Buffer.from(slice);
+      let nested = null;
+      if (depth < maxDepth && buf.length >= 2) {
+        nested = inspectProtobufWire(buf, depth + 1, maxDepth);
+      }
+      const printable = buf.toString("utf8");
+      const isReadable =
+        buf.length > 0 &&
+        buf.length <= 256 &&
+        /^[\x20-\x7E\u00A0-\uFFFF]+$/.test(printable);
+      fields.push({
+        field: fieldNo,
+        wire: "bytes",
+        len: buf.length,
+        ...(isReadable ? { utf8: printable } : {}),
+        ...(nested && nested.length > 0 ? { nested } : {}),
+      });
+    } else if (wireType === 5) {
+      reader.skipType(5);
+      fields.push({ field: fieldNo, wire: "fixed32" });
+    } else {
+      return null;
+    }
+  }
+  return fields;
+}
