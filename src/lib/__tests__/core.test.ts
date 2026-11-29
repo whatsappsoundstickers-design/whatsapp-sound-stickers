@@ -1,0 +1,254 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  computeBase64Sha256,
+  injectWhatsAppWebpExif,
+  sha256FallbackBytes,
+  verifyWhatsAppWebpExif,
+} from "../experimental/webp-exif.ts";
+import {
+  WEBP_ADAPTIVE_TIERS,
+  WEBP_MAX_TARGET_BYTES,
+  computeHybridSeek,
+} from "../ffmpeg/sync-math.ts";
+import { filterSoundLibrary } from "../audio/sound-library.ts";
+import {
+  validateBinarySignature,
+  validateTextMetadata,
+} from "../moderation/validate.ts";
+import { timingSafeStringEqual } from "../moderation/token.ts";
+import {
+  signWorkerPayload,
+  verifyWorkerSignature,
+} from "../whatsapp/channel-publisher.ts";
+import { computeMotionTransform } from "../canvas/motion.ts";
+import {
+  LOCALE_META,
+  SUPPORTED_LOCALES,
+  getLocalePath,
+} from "../i18n/locales.ts";
+import { getDictionary } from "../i18n/dictionaries.ts";
+
+test("WebP EXIF 0x5741 injector & verifier handles RIFF/VP8X, odd padding, deduplication, and sound-sha256", async () => {
+  // Minimal valid 512x512 VP8L WebP (odd payload length 13 bytes -> tests padding!)
+  const wMinus1 = 511;
+  const hMinus1 = 511;
+  const bits = (wMinus1 & 0x3fff) | ((hMinus1 & 0x3fff) << 14);
+  const vp8lPayload = new Uint8Array([
+    0x2f,
+    bits & 0xff,
+    (bits >>> 8) & 0xff,
+    (bits >>> 16) & 0xff,
+    (bits >>> 24) & 0xff,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00, // 13 bytes (odd)
+  ]);
+
+  // RIFF + size + WEBP + VP8L + size(13) + 13 bytes + 1 pad byte = 34 bytes
+  const rawWebp = new Uint8Array(12 + 8 + 14);
+  rawWebp.set([0x52, 0x49, 0x46, 0x46], 0); // RIFF
+  const riffSize = rawWebp.length - 8;
+  rawWebp[4] = riffSize & 0xff;
+  rawWebp[5] = (riffSize >>> 8) & 0xff;
+  rawWebp[6] = (riffSize >>> 16) & 0xff;
+  rawWebp[7] = (riffSize >>> 24) & 0xff;
+  rawWebp.set([0x57, 0x45, 0x42, 0x50], 8); // WEBP
+  rawWebp.set([0x56, 0x50, 0x38, 0x4c], 12); // VP8L
+  rawWebp[16] = 13;
+  rawWebp.set(vp8lPayload, 20);
+
+  const oggBytes = new Uint8Array([0x4f, 0x67, 0x67, 0x53, 1, 2, 3, 4, 5]);
+  const expectedSha = await computeBase64Sha256(oggBytes);
+
+  const injectedOnce = injectWhatsAppWebpExif(rawWebp, {
+    "sticker-pack-id": "pack-1",
+    "sticker-pack-name": "Test Pack",
+    "sticker-pack-publisher": "whatsappsoundstickers.com",
+    emojis: ["🔊", "😂"],
+    "sound-sha256": expectedSha,
+  });
+
+  // Re-inject a second time to verify duplicate EXIF chunks are stripped
+  const injectedTwice = injectWhatsAppWebpExif(injectedOnce, {
+    "sticker-pack-id": "pack-2",
+    "sticker-pack-name": "Test Pack 2",
+    "sticker-pack-publisher": "whatsappsoundstickers.com",
+    emojis: ["🔥"],
+    "sound-sha256": expectedSha,
+  });
+
+  const report = await verifyWhatsAppWebpExif(injectedTwice, oggBytes);
+  assert.equal(report.validRiffWebp, true);
+  assert.equal(report.hasVp8x, true);
+  assert.equal(report.vp8xExifFlagSet, true);
+  assert.equal(report.width, 512);
+  assert.equal(report.height, 512);
+  assert.equal(report.exifChunkCount, 1);
+  assert.equal(report.hasTiffLittleEndianHeader, true);
+  assert.equal(report.hasWhatsAppTag0x5741, true);
+  assert.equal(report.headerByteLength, 26);
+  assert.equal(report.soundSha256MatchesOgg, true);
+  assert.equal(report.payload?.["sticker-pack-id"], "pack-2");
+  assert.deepEqual(report.errors, []);
+});
+
+test("Hybrid seeking preserves full 10s duration and splits pre/fine seek accurately", () => {
+  const plan = computeHybridSeek(7.456, 10);
+  assert.equal(plan.preSeekSec, 4.45);
+  assert.equal(plan.fineSeekStr, "3.006");
+  assert.equal(plan.targetDurationSec, 10);
+
+  const early = computeHybridSeek(1.2, 0.4);
+  assert.equal(early.preSeekSec, 0);
+  assert.equal(early.fineSeekStr, "1.200");
+  assert.equal(early.targetDurationSec, 0.4);
+
+  assert.equal(WEBP_ADAPTIVE_TIERS.length, 4);
+  assert.equal(WEBP_MAX_TARGET_BYTES, 950 * 1024);
+});
+
+test("Sound library filtering covers Tamil, Sinhala, Popular, and search queries", () => {
+  const tamil = filterSoundLibrary("Tamil", "");
+  assert.ok(tamil.length >= 1);
+
+  const sinhala = filterSoundLibrary("Sinhala", "");
+  assert.ok(sinhala.length >= 1);
+
+  const popular = filterSoundLibrary("Popular", "");
+  assert.ok(popular.length >= 5);
+
+  const search = filterSoundLibrary("All", "trombone");
+  assert.equal(search[0]?.id, "sad-trombone");
+});
+
+test("Moderation validators reject URLs, NSFW terms, invalid magic bytes, and check timing-safe equality", () => {
+  assert.equal(
+    validateTextMetadata({
+      title: "Cool Cat",
+      creatorName: "Sam",
+      category: "Memes",
+    }).ok,
+    true
+  );
+  assert.equal(
+    validateTextMetadata({
+      title: "Visit https://spam.com",
+      creatorName: "Sam",
+      category: "Memes",
+    }).ok,
+    false
+  );
+  assert.equal(
+    validateTextMetadata({
+      title: "nsfw clip",
+      creatorName: "Sam",
+      category: "Memes",
+    }).ok,
+    false
+  );
+
+  assert.equal(
+    validateBinarySignature(
+      new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]),
+      "jpg"
+    ),
+    true
+  );
+  assert.equal(
+    validateBinarySignature(
+      new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 0, 0, 0, 0, 0, 0, 0]),
+      "ogg"
+    ),
+    true
+  );
+  assert.equal(
+    validateBinarySignature(
+      new Uint8Array([0, 0, 0, 20, 0x66, 0x74, 0x79, 0x70, 0, 0, 0, 0]),
+      "mp4"
+    ),
+    true
+  );
+  assert.equal(
+    validateBinarySignature(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), "mp4"),
+    false
+  );
+
+  assert.equal(timingSafeStringEqual("secret-123", "secret-123"), true);
+  assert.equal(timingSafeStringEqual("secret-123", "secret-124"), false);
+  assert.equal(timingSafeStringEqual("short", "much-longer"), false);
+});
+
+test("Pure-JS SHA-256 fallback matches WebCrypto SHA-256 output exactly", async () => {
+  const sample = new TextEncoder().encode("OggS-mobile-lan-sha256-test-payload");
+  const webCryptoBase64 = await computeBase64Sha256(sample);
+  const fallbackBase64 = Buffer.from(sha256FallbackBytes(sample)).toString("base64");
+  assert.equal(fallbackBase64, webCryptoBase64);
+});
+
+test("Channel publisher worker HMAC signing and replay window verification", () => {
+  const secret = "super-secret-worker-key";
+  const ts = String(Math.floor(Date.now() / 1000));
+  const body = JSON.stringify({ title: "Funny Cat", emojis: ["🙀"] });
+  const sig = signWorkerPayload(secret, ts, body);
+
+  assert.equal(
+    verifyWorkerSignature({ secret, timestampSec: ts, bodyJson: body, signatureHex: sig }),
+    true
+  );
+  assert.equal(
+    verifyWorkerSignature({
+      secret,
+      timestampSec: ts,
+      bodyJson: '{"title":"Tampered"}',
+      signatureHex: sig,
+    }),
+    false
+  );
+  assert.equal(
+    verifyWorkerSignature({
+      secret,
+      timestampSec: String(Number(ts) - 9999),
+      bodyJson: body,
+      signatureHex: sig,
+    }),
+    false
+  );
+});
+
+test("Motion presets compute bounded cyclic transforms", () => {
+  const still = computeMotionTransform("none", 0.5);
+  assert.equal(still.translateY, 0);
+  assert.equal(still.scale, 1);
+
+  const bounce = computeMotionTransform("bounce", 0.25);
+  assert.ok(bounce.translateY < -25);
+
+  const spin = computeMotionTransform("spin", 0.5);
+  assert.equal(spin.rotateDeg, 180);
+});
+
+test("Multi-language dictionaries, unprefixed en path, and Arabic RTL metadata", () => {
+  assert.equal(getLocalePath("en"), "/");
+  assert.equal(getLocalePath("es"), "/es");
+  assert.equal(getLocalePath("ta"), "/ta");
+  assert.equal(LOCALE_META.ar.dir, "rtl");
+  assert.equal(LOCALE_META.en.dir, "ltr");
+
+  for (const code of SUPPORTED_LOCALES) {
+    const dict = getDictionary(code);
+    assert.ok(dict.metaTitle.length > 5);
+    assert.ok(dict.heroPrimaryCta.length > 3);
+    assert.ok(dict.sendWhatsAppBtn.length > 3);
+    assert.equal(dict.howSteps.length, 3);
+    assert.equal(dict.compatCards.length, 3);
+    assert.equal(dict.faqItems.length, 6);
+    assert.equal(dict.seoBullets.length, 4);
+    assert.ok(dict.footerDisclaimer.length > 5);
+  }
+});

@@ -1,0 +1,11 @@
+node_modules
+channel-worker/node_modules
+channel-worker/auth_state
+channel-worker/.env
+.next
+out
+.env
+.env.local
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

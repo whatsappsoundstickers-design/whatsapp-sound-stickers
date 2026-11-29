@@ -1,0 +1,289 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  Radio,
+  Send,
+  X,
+} from "lucide-react";
+import { ExportBundle } from "@/types/sticker";
+import { SOUND_CATEGORIES } from "@/lib/audio/sound-library";
+import { ChannelPublishRecord } from "@/lib/whatsapp/channel-publisher";
+
+interface ChannelPublishModalProps {
+  bundle: ExportBundle;
+  defaultTitle: string;
+  defaultEmojis: string[];
+  onClose: () => void;
+}
+
+interface ChannelStatusResponse {
+  configured: boolean;
+  workerOnline: boolean;
+  channelUrl: string | null;
+  channelName: string;
+  message: string;
+}
+
+export function ChannelPublishModal({
+  bundle,
+  defaultTitle,
+  defaultEmojis,
+  onClose,
+}: ChannelPublishModalProps) {
+  const [statusInfo, setStatusInfo] = useState<ChannelStatusResponse | null>(
+    null
+  );
+  const [title, setTitle] = useState(defaultTitle || "Sound Sticker");
+  const [category, setCategory] = useState("Memes");
+  const [consent, setConsent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [published, setPublished] = useState<ChannelPublishRecord | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const res = await fetch("/api/channel/status", { cache: "no-store" });
+        const json = (await res.json()) as ChannelStatusResponse;
+        if (active) setStatusInfo(json);
+      } catch {
+        if (active) {
+          setStatusInfo({
+            configured: false,
+            workerOnline: false,
+            channelUrl: null,
+            channelName: "WhatsApp Sound Stickers Channel",
+            message: "Unable to check Channel publisher status.",
+          });
+        }
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handlePublish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!consent) {
+      setError(
+        "Please confirm consent to publish this sticker to the public WhatsApp Channel."
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const form = new FormData();
+      form.append("title", title.trim());
+      form.append("category", category);
+      form.append("emojis", JSON.stringify(defaultEmojis));
+      form.append("durationSec", String(bundle.durationSec));
+      form.append("channelConsent", "true");
+      form.append(
+        "webp",
+        bundle.stickerWebpExperimental || bundle.stickerWebp,
+        "sticker.webp"
+      );
+      form.append("ogg", bundle.audioOgg, "audio.ogg");
+
+      const res = await fetch("/api/channel/publish", {
+        method: "POST",
+        body: form,
+      });
+      const json = (await res.json()) as Partial<ChannelPublishRecord> & {
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(json.error || `Publish failed (HTTP ${res.status})`);
+      }
+      setPublished(json as ChannelPublishRecord);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to publish to WhatsApp Channel."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Post to WhatsApp Channel and Forward"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17172D]/65 p-4 backdrop-blur-xs"
+    >
+      <div className="neo-card relative w-full max-w-lg bg-[#FFF9EC] p-5 sm:p-6">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close modal"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#17172D] bg-white"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#17172D] bg-[#25D366]">
+            <Radio className="h-4 w-4 text-[#17172D]" />
+          </span>
+          <h3 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+            Post to WhatsApp Channel & Forward
+          </h3>
+        </div>
+
+        <p className="mt-2 text-xs leading-relaxed text-[#17172D]/80">
+          This optional method posts your sticker to our public operator
+          WhatsApp Channel so you can open WhatsApp and forward it to any chat
+          without linking your own WhatsApp account.
+        </p>
+
+        {/* Live worker status badge */}
+        <div className="mt-3 rounded-xl border-2 border-[#17172D] bg-white p-3 text-xs">
+          {!statusInfo ? (
+            <span className="font-semibold text-[#17172D]/70">
+              Checking Channel worker status...
+            </span>
+          ) : (
+            <div className="flex items-start gap-2">
+              {statusInfo.workerOnline ? (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#075E54]" />
+              ) : (
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F45C9A]" />
+              )}
+              <div>
+                <p className="font-extrabold text-[#17172D]">
+                  {statusInfo.channelName} —{" "}
+                  {statusInfo.workerOnline ? "Online" : "Offline / Unconfigured"}
+                </p>
+                <p className="mt-0.5 text-[#17172D]/75">{statusInfo.message}</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {published ? (
+          <div className="mt-4 space-y-3 rounded-2xl border-2 border-[#17172D] bg-[#A8E6C2]/50 p-4 text-center">
+            <CheckCircle2 className="mx-auto h-10 w-10 text-[#075E54]" />
+            <p className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
+              {published.alreadyPublished
+                ? "Sticker Already in Channel!"
+                : "Posted to WhatsApp Channel!"}
+            </p>
+            <p className="text-xs font-semibold text-[#17172D]/85">
+              Open the Channel post in WhatsApp and tap <strong>Forward</strong>{" "}
+              to send this sticker to friends or groups.
+            </p>
+            {published.channelUrl && (
+              <a
+                href={published.channelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="neo-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm text-[#17172D]"
+              >
+                <ExternalLink className="h-4 w-4" />
+                Open in Channel & Forward
+              </a>
+            )}
+          </div>
+        ) : (
+          <form
+            onSubmit={(e) => void handlePublish(e)}
+            className="mt-4 space-y-3"
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-extrabold text-[#17172D]">
+                  Sticker Title
+                </span>
+                <input
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={60}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="mt-1 w-full rounded-xl border-2 border-[#17172D] bg-white px-3 py-2 text-sm font-semibold"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-extrabold text-[#17172D]">
+                  Category
+                </span>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="mt-1 w-full rounded-xl border-2 border-[#17172D] bg-white px-3 py-2 text-sm font-semibold"
+                >
+                  {SOUND_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <label className="flex items-start gap-2.5 rounded-xl border-2 border-[#17172D] bg-white p-3 text-xs font-semibold text-[#17172D]">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#075E54]"
+              />
+              <span>
+                I consent to publish this sticker publicly in the WhatsApp
+                Channel and confirm it contains no NSFW, copyrighted, or spam
+                material.
+              </span>
+            </label>
+
+            {error && (
+              <p className="rounded-xl border-2 border-[#17172D] bg-[#F45C9A]/20 p-2.5 text-xs font-bold text-[#17172D]">
+                {error}
+              </p>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={onClose}
+                className="neo-btn rounded-xl bg-white px-4 py-2.5 text-xs text-[#17172D]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting || !statusInfo?.workerOnline}
+                className="neo-btn inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-xs text-[#17172D]"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Publishing...
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" />
+                    Post to Channel
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

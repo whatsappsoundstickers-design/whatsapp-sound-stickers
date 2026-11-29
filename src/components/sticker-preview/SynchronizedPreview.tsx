@@ -1,0 +1,355 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Pause,
+  Play,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { AudioInput, StickerProjectSettings, VisualInput } from "@/types/sticker";
+import { renderProcessedAudioWav } from "@/lib/audio/effects";
+import { computeMotionTransform } from "@/lib/canvas/motion";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+
+interface SynchronizedPreviewProps {
+  visual: VisualInput | null;
+  audio: AudioInput | null;
+  settings: StickerProjectSettings;
+}
+
+function getBgClass(bg: StickerProjectSettings["background"]): string {
+  switch (bg) {
+    case "cream":
+      return "bg-[#FFF9EC]";
+    case "dark":
+      return "bg-[#17172D]";
+    case "yellow":
+      return "bg-[#FFD43B]";
+    case "pink":
+      return "bg-[#F45C9A]";
+    case "blue":
+      return "bg-[#3155E8]";
+    case "transparent":
+    default:
+      return "bg-checkerboard";
+  }
+}
+
+export function SynchronizedPreview({
+  visual,
+  audio,
+  settings,
+}: SynchronizedPreviewProps) {
+  const { t } = useI18n();
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [previewVolume, setPreviewVolume] = useState(1);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [renderingPreview, setRenderingPreview] = useState(false);
+  const [previewPhase, setPreviewPhase] = useState(0);
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const previewAudioUrlRef = useRef<string | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  const clipDuration = Math.max(
+    0.4,
+    Math.min(10, Number((settings.audioEndSec - settings.audioStartSec).toFixed(2)))
+  );
+
+  const cleanupPlayback = () => {
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (audioElRef.current) {
+      audioElRef.current.pause();
+    }
+    if (videoRef.current) {
+      videoRef.current.pause();
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      cleanupPlayback();
+      if (previewAudioUrlRef.current) {
+        URL.revokeObjectURL(previewAudioUrlRef.current);
+      }
+    };
+  }, []);
+
+  // Re-sync volume/mute in real time
+  useEffect(() => {
+    if (audioElRef.current) {
+      audioElRef.current.muted = isMuted;
+      audioElRef.current.volume = Math.max(0, Math.min(1, previewVolume));
+    }
+  }, [isMuted, previewVolume]);
+
+  // Subtle live motion preview loop when a photo motion preset is active
+  useEffect(() => {
+    if (!visual || visual.kind !== "image" || settings.motionPreset === "none") {
+      return;
+    }
+    let animId = 0;
+    const startMs = performance.now();
+    const tickMotion = (now: number) => {
+      const elapsedSec = (now - startMs) / 1000;
+      setPreviewPhase((elapsedSec % 1.5) / 1.5);
+      animId = window.requestAnimationFrame(tickMotion);
+    };
+    animId = window.requestAnimationFrame(tickMotion);
+    return () => window.cancelAnimationFrame(animId);
+  }, [visual, settings.motionPreset]);
+
+  const activeMotion =
+    visual?.kind === "image" && settings.motionPreset !== "none"
+      ? computeMotionTransform(settings.motionPreset, previewPhase)
+      : null;
+
+  const startSynchronized = async (fromSec = 0) => {
+    if (!audio) return;
+    cleanupPlayback();
+    setRenderingPreview(true);
+    try {
+      const { wavBlob } = await renderProcessedAudioWav({
+        sourceBlob: audio.file,
+        startSec: settings.audioStartSec,
+        endSec: settings.audioEndSec,
+        volume: settings.volume,
+        playbackSpeed: settings.playbackSpeed,
+        effect: settings.voiceEffect,
+      });
+
+      if (previewAudioUrlRef.current) {
+        URL.revokeObjectURL(previewAudioUrlRef.current);
+      }
+      const wavUrl = URL.createObjectURL(wavBlob);
+      previewAudioUrlRef.current = wavUrl;
+
+      const audioEl = new Audio(wavUrl);
+      audioEl.muted = isMuted;
+      audioEl.volume = Math.max(0, Math.min(1, previewVolume));
+      audioEl.currentTime = Math.min(fromSec, clipDuration);
+      audioElRef.current = audioEl;
+
+      if (videoRef.current && visual?.kind === "video") {
+        videoRef.current.currentTime = settings.videoStartSec + fromSec;
+        videoRef.current.playbackRate = settings.playbackSpeed;
+        await videoRef.current.play().catch(() => undefined);
+      }
+
+      await audioEl.play();
+      setIsPlaying(true);
+
+      const tick = () => {
+        if (!audioElRef.current) return;
+        const t = audioElRef.current.currentTime;
+        setCurrentTime(Math.min(clipDuration, t));
+        if (audioElRef.current.ended || t >= clipDuration) {
+          setIsPlaying(false);
+          setCurrentTime(0);
+          if (videoRef.current) {
+            videoRef.current.pause();
+            videoRef.current.currentTime = settings.videoStartSec;
+          }
+          return;
+        }
+        rafRef.current = window.requestAnimationFrame(tick);
+      };
+      rafRef.current = window.requestAnimationFrame(tick);
+    } finally {
+      setRenderingPreview(false);
+    }
+  };
+
+  const togglePlay = () => {
+    if (isPlaying) {
+      cleanupPlayback();
+      setIsPlaying(false);
+    } else {
+      void startSynchronized(currentTime >= clipDuration - 0.05 ? 0 : currentTime);
+    }
+  };
+
+  const handleRestart = () => {
+    setCurrentTime(0);
+    void startSynchronized(0);
+  };
+
+  return (
+    <div className="neo-card bg-white p-4 sm:p-5">
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#17172D] bg-[#3155E8] font-[var(--font-display)] text-xs font-extrabold text-white">
+            4
+          </span>
+          <h3 className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
+            {t.step4Title}
+          </h3>
+        </div>
+        <span className="rounded-full border border-[#17172D] bg-[#FFF9EC] px-2.5 py-0.5 text-xs font-extrabold text-[#17172D]">
+          512×512 • {clipDuration.toFixed(1)}s
+        </span>
+      </div>
+
+      {/* 512x512 Square Canvas Preview */}
+      <div
+        className={`relative mx-auto aspect-square w-full max-w-[300px] overflow-hidden rounded-2xl border-[2.5px] border-[#17172D] shadow-[4px_4px_0px_#17172D] ${getBgClass(
+          settings.background
+        )}`}
+      >
+        {visual ? (
+          visual.kind === "video" ? (
+            <video
+              ref={videoRef}
+              src={visual.objectUrl}
+              muted
+              playsInline
+              loop
+              className={`h-full w-full ${
+                settings.cropMode === "cover" ? "object-cover" : "object-contain"
+              }`}
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={visual.objectUrl}
+              alt="Sticker preview"
+              style={
+                activeMotion
+                  ? {
+                      transform: `translate(${(activeMotion.translateX / 512) * 100}%, ${(activeMotion.translateY / 512) * 100}%) scale(${activeMotion.scale}) rotate(${activeMotion.rotateDeg}deg)`,
+                    }
+                  : undefined
+              }
+              className={`h-full w-full ${
+                settings.cropMode === "cover" ? "object-cover" : "object-contain"
+              } ${!activeMotion && isPlaying ? "scale-[1.03] transition-transform" : ""}`}
+            />
+          )
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+            <span className="text-5xl" aria-hidden="true">
+              ✨
+            </span>
+            <p className="mt-2 font-[var(--font-display)] text-sm font-extrabold text-[#17172D]/75">
+              Select media in Step 1 to preview your sticker
+            </p>
+          </div>
+        )}
+
+        {/* Caption Overlay Preview */}
+        {settings.caption.trim() && (
+          <div
+            className={`pointer-events-none absolute inset-x-3 text-center font-[var(--font-display)] text-xl font-extrabold tracking-tight text-[#FFD43B] drop-shadow-[0_2px_0_#17172D] ${
+              settings.captionPosition === "top" ? "top-3" : "bottom-3"
+            }`}
+            style={{
+              WebkitTextStroke: "1.5px #17172D",
+            }}
+          >
+            {settings.caption}
+          </div>
+        )}
+
+        {/* Active sound indicator */}
+        {audio && (
+          <div className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full border-2 border-[#17172D] bg-[#F45C9A] px-2 py-0.5 text-[10px] font-extrabold text-white">
+            <Volume2 className="h-3 w-3" />
+            {isPlaying ? "PLAYING" : "SOUND"}
+          </div>
+        )}
+      </div>
+
+      {/* Timeline & Controls */}
+      <div className="mt-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="w-10 text-xs font-bold tabular-nums text-[#17172D]/75">
+            {currentTime.toFixed(1)}s
+          </span>
+          <input
+            type="range"
+            aria-label="Preview timeline"
+            min={0}
+            max={clipDuration}
+            step={0.1}
+            value={currentTime}
+            onChange={(e) => {
+              const t = Number(e.target.value);
+              setCurrentTime(t);
+              if (isPlaying) void startSynchronized(t);
+            }}
+            className="flex-1 accent-[#F45C9A]"
+          />
+          <span className="w-10 text-right text-xs font-bold tabular-nums text-[#17172D]/75">
+            {clipDuration.toFixed(1)}s
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={!visual || !audio || renderingPreview}
+              onClick={togglePlay}
+              className="neo-btn inline-flex items-center gap-1.5 rounded-xl bg-[#FFD43B] px-4 py-2 text-xs text-[#17172D]"
+            >
+              {isPlaying ? (
+                <>
+                  <Pause className="h-4 w-4" />
+                  {t.pauseBtn}
+                </>
+              ) : (
+                <>
+                  <Play className="h-4 w-4 fill-current" />
+                  {renderingPreview ? "..." : t.playBtn}
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={!visual || !audio || renderingPreview}
+              onClick={handleRestart}
+              aria-label="Restart synchronized preview"
+              className="neo-btn inline-flex items-center gap-1 rounded-xl bg-white px-3 py-2 text-xs text-[#17172D]"
+            >
+              <RotateCcw className="h-4 w-4" />
+              {t.restartBtn}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsMuted((m) => !m)}
+              aria-label={isMuted ? "Unmute preview" : "Mute preview"}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#17172D] bg-[#FFF9EC]"
+            >
+              {isMuted ? (
+                <VolumeX className="h-4 w-4 text-[#F45C9A]" />
+              ) : (
+                <Volume2 className="h-4 w-4 text-[#17172D]" />
+              )}
+            </button>
+            <input
+              type="range"
+              aria-label="Preview volume"
+              min={0}
+              max={1}
+              step={0.05}
+              value={previewVolume}
+              onChange={(e) => setPreviewVolume(Number(e.target.value))}
+              className="w-20 accent-[#3155E8]"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
