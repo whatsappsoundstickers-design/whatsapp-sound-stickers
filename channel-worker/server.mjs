@@ -5,10 +5,13 @@ import path from "node:path";
 import makeWASocket, {
   DisconnectReason,
   fetchLatestBaileysVersion,
+  generateMessageIDV2,
+  prepareWAMessageMedia,
   useMultiFileAuthState,
 } from "@whiskeysockets/baileys";
 import qrcodeTerminal from "qrcode-terminal";
 import QRCode from "qrcode";
+import { encodeAudioStickerMessage } from "./audio-sticker.mjs";
 
 /**
  * ISOLATED PERSISTENT OPERATOR WORKER — WhatsApp Channel Sticker Publisher
@@ -228,17 +231,108 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      const sent = await sock.sendMessage(resolvedChannelJid, {
-        sticker: webpBuffer,
-        isAnimated: true,
-      });
+      const oggBuffer = payload.oggBase64
+        ? Buffer.from(payload.oggBase64, "base64")
+        : Buffer.alloc(0);
 
-      const msgId = sent?.key?.id || undefined;
+      let msgId;
+      let serverId;
+      let mode = "sticker-only";
+
+      if (oggBuffer.length > 0) {
+        const durationSeconds = Math.max(
+          1,
+          Math.min(20, Math.round(Number(payload.durationSec) || 3))
+        );
+
+        const [preparedSticker, preparedAudio] = await Promise.all([
+          prepareWAMessageMedia(
+            {
+              sticker: webpBuffer,
+              isAnimated: true,
+              width: 512,
+              height: 512,
+            },
+            {
+              jid: resolvedChannelJid,
+              upload: sock.waUploadToServer,
+            }
+          ),
+          prepareWAMessageMedia(
+            {
+              audio: oggBuffer,
+              mimetype: "audio/ogg; codecs=opus",
+              ptt: false,
+              seconds: durationSeconds,
+            },
+            {
+              jid: resolvedChannelJid,
+              upload: sock.waUploadToServer,
+            }
+          ),
+        ]);
+
+        const stickerMessage = preparedSticker?.stickerMessage;
+        const audioMessage = preparedAudio?.audioMessage;
+        if (!stickerMessage || !audioMessage) {
+          throw new Error(
+            "Failed to upload sticker or audio media to WhatsApp CDN."
+          );
+        }
+        if (!stickerMessage.stickerSentTs) {
+          stickerMessage.stickerSentTs = Date.now();
+        }
+
+        const plaintextBytes = encodeAudioStickerMessage({
+          stickerMessage,
+          audioMessage,
+          emojis: payload.emojis,
+        });
+
+        msgId = generateMessageIDV2(sock.user?.id);
+        const ackPromise = sock.waitForMessage(msgId, 6000).catch(() => null);
+        await sock.sendNode({
+          tag: "message",
+          attrs: {
+            to: resolvedChannelJid,
+            id: msgId,
+            type: "text",
+          },
+          content: [
+            {
+              tag: "plaintext",
+              attrs: {},
+              content: plaintextBytes,
+            },
+          ],
+        });
+
+        const ack = await ackPromise;
+        if (ack?.attrs?.error) {
+          throw new Error(
+            `WhatsApp rejected channel sound sticker (ack error ${ack.attrs.error}).`
+          );
+        }
+        serverId = ack?.attrs?.server_id || undefined;
+        mode = "audio-sticker";
+        console.log(
+          `[Operator Worker] Published sound sticker msgId=${msgId} serverId=${serverId || "n/a"} duration=${durationSeconds}s bytes=${plaintextBytes.length}`
+        );
+      } else {
+        const sent = await sock.sendMessage(resolvedChannelJid, {
+          sticker: webpBuffer,
+          isAnimated: true,
+        });
+        msgId = sent?.key?.id || undefined;
+      }
+
       res.writeHead(201);
       res.end(
         JSON.stringify({
           ok: true,
+          mode,
           messageId: msgId,
+          serverId,
           channelUrl: CHANNEL_URL,
         })
       );
