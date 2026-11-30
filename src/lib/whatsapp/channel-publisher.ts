@@ -15,9 +15,57 @@ export interface ChannelPublishRecord {
   durationSec: number;
   channelUrl: string;
   channelName: string;
+  state?: "published" | "queued" | "failed";
   messageId?: string;
+  serverId?: string;
+  postUrl?: string;
+  jobId?: string;
+  position?: number;
+  etaSeconds?: number;
   publishedAt: string;
   alreadyPublished: boolean;
+}
+
+/**
+ * Builds the direct WhatsApp Channel individual post deep link
+ * (`https://whatsapp.com/channel/<inviteCode>/<serverId>`) when a valid
+ * `serverId` is available so Forward jumps straight to the sticker post.
+ */
+export function buildChannelPostUrl(
+  channelUrl: string,
+  serverId?: string | null
+): string | undefined {
+  const rawUrl = String(channelUrl || "").trim();
+  const cleanServerId = String(serverId || "").trim();
+  if (!rawUrl) return undefined;
+  if (!cleanServerId || !/^[0-9A-Za-z_-]{1,32}$/.test(cleanServerId)) {
+    return undefined;
+  }
+  try {
+    const parsed = new URL(rawUrl);
+    const match = parsed.pathname.match(/^\/channel\/([A-Za-z0-9_-]{8,64})/);
+    if (!parsed.hostname.endsWith("whatsapp.com") || !match) {
+      return undefined;
+    }
+    return `https://whatsapp.com/channel/${match[1]}/${cleanServerId}`;
+  } catch {
+    return undefined;
+  }
+}
+
+export function getForwardTargetUrl(record: {
+  postUrl?: string;
+  channelUrl?: string;
+}): string | undefined {
+  return record.postUrl || record.channelUrl || undefined;
+}
+
+export function channelRecordKey(fingerprint: string): string {
+  return `wss:channel:fp:${fingerprint}`;
+}
+
+export function channelJobKey(jobId: string): string {
+  return `wss:channel:job:${jobId}`;
 }
 
 export function getChannelPublisherConfig(): ChannelPublisherConfig | null {

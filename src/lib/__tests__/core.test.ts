@@ -18,6 +18,8 @@ import {
 } from "../moderation/validate.ts";
 import { timingSafeStringEqual } from "../moderation/token.ts";
 import {
+  buildChannelPostUrl,
+  getForwardTargetUrl,
   signWorkerPayload,
   verifyWorkerSignature,
 } from "../whatsapp/channel-publisher.ts";
@@ -218,6 +220,31 @@ test("Channel publisher worker HMAC signing and replay window verification", () 
       signatureHex: sig,
     }),
     false
+  );
+
+  assert.equal(
+    buildChannelPostUrl(
+      "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l/",
+      "107"
+    ),
+    "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l/107"
+  );
+  assert.equal(
+    buildChannelPostUrl("https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l", ""),
+    undefined
+  );
+  assert.equal(
+    getForwardTargetUrl({
+      postUrl: "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l/107",
+      channelUrl: "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l",
+    }),
+    "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l/107"
+  );
+  assert.equal(
+    getForwardTargetUrl({
+      channelUrl: "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l",
+    }),
+    "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l"
   );
 });
 

@@ -11,10 +11,8 @@ import makeWASocket, {
 } from "@whiskeysockets/baileys";
 import qrcodeTerminal from "qrcode-terminal";
 import QRCode from "qrcode";
-import {
-  encodeAudioStickerMessage,
-  inspectProtobufWire,
-} from "./audio-sticker.mjs";
+import { encodeAudioStickerMessage } from "./audio-sticker.mjs";
+import { buildChannelPostUrl, createPublishQueue } from "./publish-queue.mjs";
 
 /**
  * ISOLATED PERSISTENT OPERATOR WORKER — WhatsApp Channel Sticker Publisher
@@ -141,6 +139,139 @@ function readJsonBody(req, maxBytes = 3 * 1024 * 1024) {
   });
 }
 
+async function publishStickerToChannel(payload) {
+  if (!whatsappConnected || !sock) {
+    throw new Error("Operator WhatsApp session is offline. Scan QR via /qr.");
+  }
+  if (!resolvedChannelJid) {
+    throw new Error("WHATSAPP_CHANNEL_JID is not configured on the worker.");
+  }
+
+  const webpBuffer = Buffer.from(payload.webpBase64 || "", "base64");
+  if (webpBuffer.length < 12) {
+    throw new Error("Invalid WebP payload.");
+  }
+
+  const oggBuffer = payload.oggBase64
+    ? Buffer.from(payload.oggBase64, "base64")
+    : Buffer.alloc(0);
+
+  let msgId;
+  let serverId;
+  let mode = "sticker-only";
+
+  if (oggBuffer.length > 0) {
+    const durationSeconds = Math.max(
+      1,
+      Math.min(20, Math.round(Number(payload.durationSec) || 3))
+    );
+
+    const [preparedSticker, preparedAudio] = await Promise.all([
+      prepareWAMessageMedia(
+        {
+          sticker: webpBuffer,
+          isAnimated: true,
+          width: 512,
+          height: 512,
+        },
+        {
+          jid: resolvedChannelJid,
+          upload: sock.waUploadToServer,
+        }
+      ),
+      prepareWAMessageMedia(
+        {
+          audio: oggBuffer,
+          mimetype: "audio/ogg; codecs=opus",
+          ptt: false,
+          seconds: durationSeconds,
+        },
+        {
+          jid: resolvedChannelJid,
+          upload: sock.waUploadToServer,
+        }
+      ),
+    ]);
+
+    const stickerMessage = preparedSticker?.stickerMessage;
+    const audioMessage = preparedAudio?.audioMessage;
+    if (!stickerMessage || !audioMessage) {
+      throw new Error(
+        "Failed to upload sticker or audio media to WhatsApp CDN."
+      );
+    }
+    if (!stickerMessage.stickerSentTs) {
+      stickerMessage.stickerSentTs = Date.now();
+    }
+
+    const plaintextBytes = encodeAudioStickerMessage({
+      stickerMessage,
+      audioMessage,
+      emojis: payload.emojis,
+    });
+
+    msgId = generateMessageIDV2(sock.user?.id);
+    const ackPromise = sock.waitForMessage(msgId, 8000).catch(() => null);
+    await sock.sendNode({
+      tag: "message",
+      attrs: {
+        to: resolvedChannelJid,
+        id: msgId,
+        type: "text",
+      },
+      content: [
+        {
+          tag: "plaintext",
+          attrs: {},
+          content: plaintextBytes,
+        },
+      ],
+    });
+
+    const ack = await ackPromise;
+    console.log(
+      "[Operator Worker] Sound sticker ack:",
+      JSON.stringify(ack || null)
+    );
+    if (ack?.attrs?.error) {
+      throw new Error(
+        `WhatsApp rejected channel sound sticker (ack error ${ack.attrs.error}).`
+      );
+    }
+    serverId = ack?.attrs?.server_id ? String(ack.attrs.server_id) : undefined;
+    mode = "audio-sticker";
+  } else {
+    const sent = await sock.sendMessage(resolvedChannelJid, {
+      sticker: webpBuffer,
+      isAnimated: true,
+    });
+    msgId = sent?.key?.id || undefined;
+  }
+
+  const postUrl = buildChannelPostUrl(CHANNEL_URL, serverId);
+  console.log(
+    `[Operator Worker] Published mode=${mode} msgId=${msgId || "n/a"} serverId=${serverId || "n/a"} postUrl=${postUrl || CHANNEL_URL}`
+  );
+
+  return {
+    ok: true,
+    mode,
+    messageId: msgId,
+    serverId,
+    postUrl,
+    channelUrl: CHANNEL_URL,
+  };
+}
+
+const publishQueue = createPublishQueue({
+  publishFn: publishStickerToChannel,
+  minIntervalMs: Number(process.env.PUBLISH_MIN_INTERVAL_MS || 15000),
+  jitterMs: Number(process.env.PUBLISH_JITTER_MS || 5000),
+  maxQueueDepth: Number(process.env.PUBLISH_MAX_QUEUE_DEPTH || 15),
+  maxPerHour: Number(process.env.PUBLISH_MAX_PER_HOUR || 100),
+  cooldownMs: Number(process.env.PUBLISH_COOLDOWN_MS || 180000),
+});
+
 const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
 
@@ -153,6 +284,7 @@ const server = http.createServer(async (req, res) => {
         whatsappConnected,
         channelJidConfigured: Boolean(resolvedChannelJid),
         channelUrl: CHANNEL_URL || null,
+        queue: publishQueue.getHealthStats(),
       })
     );
     return;
@@ -195,54 +327,31 @@ const server = http.createServer(async (req, res) => {
 
   res.setHeader("Content-Type", "application/json");
 
-  if (req.method === "GET" && reqUrl.pathname === "/inspect-channel") {
-    const provided = reqUrl.searchParams.get("secret") || "";
-    if (!timingSafeMatch(provided, WORKER_SECRET)) {
+  if (req.method === "GET" && reqUrl.pathname === "/job") {
+    const jobId = String(reqUrl.searchParams.get("id") || "");
+    const ts = String(req.headers["x-wss-timestamp"] || "");
+    const sig = String(req.headers["x-wss-signature"] || "");
+    if (!jobId || !verifyHmac(ts, jobId, sig)) {
       res.writeHead(401);
-      res.end(JSON.stringify({ error: "Unauthorized" }));
+      res.end(JSON.stringify({ error: "Invalid HMAC signature." }));
       return;
     }
-    if (!whatsappConnected || !sock) {
-      res.writeHead(503);
-      res.end(JSON.stringify({ error: "WhatsApp not connected" }));
+
+    const job = publishQueue.getJob(jobId);
+    if (!job) {
+      res.writeHead(404);
+      res.end(JSON.stringify({ error: "Publish job not found." }));
       return;
     }
-    try {
-      const invite = reqUrl.searchParams.get("invite") || "";
-      const count = Math.min(20, Math.max(1, Number(reqUrl.searchParams.get("count") || 5)));
-      let targetJid = resolvedChannelJid;
-      let meta = null;
-      if (invite) {
-        meta = await sock.newsletterMetadata("invite", invite);
-        if (meta?.id) targetJid = meta.id;
-      }
-      if (!targetJid) {
-        res.writeHead(400);
-        res.end(JSON.stringify({ error: "No channel JID resolved" }));
-        return;
-      }
-      const resNode = await sock.newsletterFetchMessages(targetJid, count);
-      const updatesNode = Array.isArray(resNode?.content)
-        ? resNode.content.find((c) => c.tag === "message_updates") || resNode.content[0]
-        : null;
-      const msgNodes = Array.isArray(updatesNode?.content) ? updatesNode.content : [];
-      const messages = msgNodes.map((n) => {
-        const children = Array.isArray(n.content) ? n.content : [];
-        const pt = children.find((c) => c.tag === "plaintext");
-        const wire = pt?.content ? inspectProtobufWire(pt.content) : null;
-        return {
-          tag: n.tag,
-          attrs: n.attrs,
-          childTags: children.map((c) => ({ tag: c.tag, attrs: c.attrs })),
-          wire,
-        };
-      });
-      res.writeHead(200);
-      res.end(JSON.stringify({ ok: true, targetJid, meta, messages }, null, 2));
-    } catch (err) {
-      res.writeHead(500);
-      res.end(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }));
-    }
+
+    res.writeHead(200);
+    res.end(
+      JSON.stringify({
+        ok: job.state !== "failed",
+        channelUrl: CHANNEL_URL,
+        ...job,
+      })
+    );
     return;
   }
 
@@ -285,113 +394,73 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      const oggBuffer = payload.oggBase64
-        ? Buffer.from(payload.oggBase64, "base64")
-        : Buffer.alloc(0);
+      const outcome = await publishQueue.submit(payload);
 
-      let msgId;
-      let serverId;
-      let mode = "sticker-only";
-
-      if (oggBuffer.length > 0) {
-        const durationSeconds = Math.max(
-          1,
-          Math.min(20, Math.round(Number(payload.durationSec) || 3))
+      if (outcome.status === "cooldown") {
+        res.writeHead(503);
+        res.end(
+          JSON.stringify({
+            error: `Channel publisher is resting for ${outcome.retryAfterSec}s to protect the WhatsApp Channel. Please retry shortly.`,
+            code: "cooldown",
+            retryAfterSec: outcome.retryAfterSec,
+          })
         );
+        return;
+      }
 
-        const [preparedSticker, preparedAudio] = await Promise.all([
-          prepareWAMessageMedia(
-            {
-              sticker: webpBuffer,
-              isAnimated: true,
-              width: 512,
-              height: 512,
-            },
-            {
-              jid: resolvedChannelJid,
-              upload: sock.waUploadToServer,
-            }
-          ),
-          prepareWAMessageMedia(
-            {
-              audio: oggBuffer,
-              mimetype: "audio/ogg; codecs=opus",
-              ptt: false,
-              seconds: durationSeconds,
-            },
-            {
-              jid: resolvedChannelJid,
-              upload: sock.waUploadToServer,
-            }
-          ),
-        ]);
-
-        const stickerMessage = preparedSticker?.stickerMessage;
-        const audioMessage = preparedAudio?.audioMessage;
-        if (!stickerMessage || !audioMessage) {
-          throw new Error(
-            "Failed to upload sticker or audio media to WhatsApp CDN."
-          );
-        }
-        if (!stickerMessage.stickerSentTs) {
-          stickerMessage.stickerSentTs = Date.now();
-        }
-
-        const plaintextBytes = encodeAudioStickerMessage({
-          stickerMessage,
-          audioMessage,
-          emojis: payload.emojis,
-        });
-
-        msgId = generateMessageIDV2(sock.user?.id);
-        const ackPromise = sock.waitForMessage(msgId, 6000).catch(() => null);
-        await sock.sendNode({
-          tag: "message",
-          attrs: {
-            to: resolvedChannelJid,
-            id: msgId,
-            type: "text",
-          },
-          content: [
-            {
-              tag: "plaintext",
-              attrs: {},
-              content: plaintextBytes,
-            },
-          ],
-        });
-
-        const ack = await ackPromise;
-        console.log(
-          "[Operator Worker] Sound sticker ack:",
-          JSON.stringify(ack || null)
+      if (outcome.status === "no_room") {
+        res.writeHead(429);
+        res.end(
+          JSON.stringify({
+            error:
+              "Channel publish queue is full right now to protect our WhatsApp account. Please try again in a minute.",
+            code: "no_room",
+          })
         );
-        if (ack?.attrs?.error) {
-          throw new Error(
-            `WhatsApp rejected channel sound sticker (ack error ${ack.attrs.error}).`
-          );
-        }
-        serverId = ack?.attrs?.server_id || undefined;
-        mode = "audio-sticker";
-        console.log(
-          `[Operator Worker] Published sound sticker msgId=${msgId} serverId=${serverId || "n/a"} duration=${durationSeconds}s bytes=${plaintextBytes.length}`
+        return;
+      }
+
+      if (outcome.status === "hourly_limit") {
+        res.writeHead(429);
+        res.end(
+          JSON.stringify({
+            error:
+              "Hourly WhatsApp Channel publish safety limit reached. Please try again later.",
+            code: "hourly_limit",
+          })
         );
-      } else {
-        const sent = await sock.sendMessage(resolvedChannelJid, {
-          sticker: webpBuffer,
-          isAnimated: true,
-        });
-        msgId = sent?.key?.id || undefined;
+        return;
+      }
+
+      if (outcome.job?.state === "failed") {
+        res.writeHead(500);
+        res.end(
+          JSON.stringify({
+            error: outcome.job.error || "Worker publish failed.",
+          })
+        );
+        return;
+      }
+
+      if (outcome.status === "queued") {
+        res.writeHead(202);
+        res.end(
+          JSON.stringify({
+            ok: true,
+            channelUrl: CHANNEL_URL,
+            ...outcome.job,
+          })
+        );
+        return;
       }
 
       res.writeHead(201);
       res.end(
         JSON.stringify({
           ok: true,
-          mode,
-          messageId: msgId,
-          serverId,
           channelUrl: CHANNEL_URL,
+          alreadyPublished: outcome.status === "duplicate",
+          ...outcome.job,
         })
       );
     } catch (err) {

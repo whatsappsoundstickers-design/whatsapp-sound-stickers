@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  buildChannelPostUrl,
+  channelJobKey,
   ChannelPublishRecord,
+  channelRecordKey,
   getChannelPublisherConfig,
   signWorkerPayload,
 } from "@/lib/whatsapp/channel-publisher";
@@ -16,10 +19,6 @@ import {
   redisCommand,
 } from "@/lib/storage/redis";
 import { computeBase64Sha256 } from "@/lib/experimental/webp-exif";
-
-function channelRecordKey(fingerprint: string): string {
-  return `wss:channel:fp:${fingerprint}`;
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -141,8 +140,13 @@ export async function POST(req: NextRequest) {
       if (existingRaw) {
         try {
           const existing = JSON.parse(existingRaw) as ChannelPublishRecord;
+          const postUrl =
+            existing.postUrl ||
+            buildChannelPostUrl(existing.channelUrl, existing.serverId);
           return NextResponse.json({
             ...existing,
+            ...(postUrl ? { postUrl } : {}),
+            state: "published",
             alreadyPublished: true,
           });
         } catch {
@@ -184,30 +188,78 @@ export async function POST(req: NextRequest) {
     const workerJson = (await workerRes.json().catch(() => ({}))) as {
       channelUrl?: string;
       messageId?: string;
+      serverId?: string;
+      postUrl?: string;
+      state?: "published" | "queued" | "failed";
+      jobId?: string;
+      position?: number;
+      etaSeconds?: number;
+      alreadyPublished?: boolean;
       error?: string;
     };
 
     if (!workerRes.ok) {
+      const status =
+        workerRes.status === 429 || workerRes.status === 503
+          ? workerRes.status
+          : 502;
       return NextResponse.json(
         {
           error:
             workerJson.error ||
             `Channel worker failed (HTTP ${workerRes.status}).`,
         },
-        { status: workerRes.status === 503 ? 503 : 502 }
+        { status }
       );
+    }
+
+    const baseChannelUrl = workerJson.channelUrl || cfg.channelUrl;
+    const clampedDuration = Math.max(0.4, Math.min(10, durationSec));
+    const postUrl =
+      buildChannelPostUrl(baseChannelUrl, workerJson.serverId) ||
+      workerJson.postUrl;
+
+    if (workerJson.state === "queued" && workerJson.jobId) {
+      const queuedRecord: ChannelPublishRecord = {
+        fingerprint,
+        title,
+        emojis,
+        durationSec: clampedDuration,
+        channelUrl: baseChannelUrl,
+        channelName: cfg.channelName,
+        state: "queued",
+        jobId: workerJson.jobId,
+        position: workerJson.position,
+        etaSeconds: workerJson.etaSeconds,
+        publishedAt: new Date().toISOString(),
+        alreadyPublished: false,
+      };
+      if (isRedisConfigured()) {
+        await redisCommand([
+          "SET",
+          channelJobKey(workerJson.jobId),
+          JSON.stringify(queuedRecord),
+          "EX",
+          3600,
+        ]);
+      }
+      return NextResponse.json(queuedRecord, { status: 202 });
     }
 
     const record: ChannelPublishRecord = {
       fingerprint,
       title,
       emojis,
-      durationSec: Math.max(0.4, Math.min(10, durationSec)),
-      channelUrl: workerJson.channelUrl || cfg.channelUrl,
+      durationSec: clampedDuration,
+      channelUrl: baseChannelUrl,
       channelName: cfg.channelName,
+      state: "published",
       messageId: workerJson.messageId,
+      serverId: workerJson.serverId,
+      postUrl,
+      jobId: workerJson.jobId,
       publishedAt: new Date().toISOString(),
-      alreadyPublished: false,
+      alreadyPublished: Boolean(workerJson.alreadyPublished),
     };
 
     if (isRedisConfigured()) {

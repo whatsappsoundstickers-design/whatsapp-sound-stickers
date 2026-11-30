@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import { ExportBundle } from "@/types/sticker";
 import { SOUND_CATEGORIES } from "@/lib/audio/sound-library";
-import { ChannelPublishRecord } from "@/lib/whatsapp/channel-publisher";
+import {
+  ChannelPublishRecord,
+  getForwardTargetUrl,
+} from "@/lib/whatsapp/channel-publisher";
 
 interface ChannelPublishModalProps {
   bundle: ExportBundle;
@@ -43,7 +46,54 @@ export function ChannelPublishModal({
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [queued, setQueued] = useState<ChannelPublishRecord | null>(null);
   const [published, setPublished] = useState<ChannelPublishRecord | null>(null);
+  const queuedJobId = queued?.jobId;
+
+  useEffect(() => {
+    if (!queuedJobId) return;
+    let cancelled = false;
+    const jobId = queuedJobId;
+
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch(
+          `/api/channel/status?jobId=${encodeURIComponent(jobId)}`,
+          { cache: "no-store" }
+        );
+        const json = (await res.json().catch(() => ({}))) as Partial<
+          ChannelPublishRecord & { error?: string }
+        >;
+        if (cancelled) return;
+        if (!res.ok || json.state === "failed") {
+          setError(json.error || "Queued Channel publish failed.");
+          setQueued(null);
+          return;
+        }
+        if (json.state === "published") {
+          setPublished(json as ChannelPublishRecord);
+          setQueued(null);
+          return;
+        }
+        setQueued((prev) =>
+          prev
+            ? {
+                ...prev,
+                position: json.position ?? prev.position,
+                etaSeconds: json.etaSeconds ?? prev.etaSeconds,
+              }
+            : null
+        );
+      } catch {
+        // Keep polling on transient network blips
+      }
+    }, 2500);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [queuedJobId]);
 
   useEffect(() => {
     let active = true;
@@ -104,7 +154,11 @@ export function ChannelPublishModal({
       if (!res.ok) {
         throw new Error(json.error || `Publish failed (HTTP ${res.status})`);
       }
-      setPublished(json as ChannelPublishRecord);
+      if (json.state === "queued" && json.jobId) {
+        setQueued(json as ChannelPublishRecord);
+      } else {
+        setPublished(json as ChannelPublishRecord);
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -181,20 +235,35 @@ export function ChannelPublishModal({
                 : "Posted to WhatsApp Channel!"}
             </p>
             <p className="text-xs font-semibold text-[#17172D]/85">
-              Open the Channel post in WhatsApp and tap <strong>Forward</strong>{" "}
-              to send this sticker to friends or groups.
+              {published.postUrl
+                ? "Opens directly on this sticker post in WhatsApp — tap Forward to send it with sound to any chat or Favorites."
+                : "Open the Channel post in WhatsApp and tap Forward to send this sticker to friends or groups."}
             </p>
-            {published.channelUrl && (
+            {getForwardTargetUrl(published) && (
               <a
-                href={published.channelUrl}
+                href={getForwardTargetUrl(published)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="neo-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm text-[#17172D]"
               >
                 <ExternalLink className="h-4 w-4" />
-                Open in Channel & Forward
+                Open Sticker & Forward
               </a>
             )}
+          </div>
+        ) : queued ? (
+          <div className="mt-4 space-y-3 rounded-2xl border-2 border-[#17172D] bg-[#FFD43B]/35 p-4 text-center">
+            <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#17172D]" />
+            <p className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
+              In Channel Queue
+              {queued.position ? ` (#${queued.position})` : ""}
+            </p>
+            <p className="text-xs font-semibold text-[#17172D]/85">
+              Publishing is paced automatically to protect our WhatsApp Channel.
+              {queued.etaSeconds
+                ? ` Estimated wait: ~${queued.etaSeconds}s.`
+                : " Finishing shortly..."}
+            </p>
           </div>
         ) : (
           <form
