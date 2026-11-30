@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  buildChannelPostUrl,
   channelJobKey,
   ChannelPublishRecord,
   channelRecordKey,
@@ -74,8 +73,6 @@ export async function GET(req: NextRequest) {
       }
 
       const baseChannelUrl = json.channelUrl || storedMeta.channelUrl || cfg.channelUrl;
-      const postUrl =
-        buildChannelPostUrl(baseChannelUrl, json.serverId) || json.postUrl;
 
       if (json.state === "published") {
         const record: ChannelPublishRecord = {
@@ -88,7 +85,6 @@ export async function GET(req: NextRequest) {
           state: "published",
           messageId: json.messageId,
           serverId: json.serverId,
-          postUrl,
           jobId,
           publishedAt: new Date().toISOString(),
           alreadyPublished: false,

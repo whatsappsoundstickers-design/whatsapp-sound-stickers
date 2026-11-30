@@ -57,7 +57,10 @@ export function getForwardTargetUrl(record: {
   postUrl?: string;
   channelUrl?: string;
 }): string | undefined {
-  return record.postUrl || record.channelUrl || undefined;
+  // WhatsApp iOS rejects `/channel/<code>/<serverId>` universal links on
+  // audio-sticker updates ("This link couldn't be opened"), matching why
+  // competitors keep `postUrl: null` and link directly to `channelUrl`.
+  return record.channelUrl || undefined;
 }
 
 export function channelRecordKey(fingerprint: string): string {

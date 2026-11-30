@@ -235,9 +235,9 @@ export function ChannelPublishModal({
                 : "Posted to WhatsApp Channel!"}
             </p>
             <p className="text-xs font-semibold text-[#17172D]/85">
-              {published.postUrl
-                ? "Opens directly on this sticker post in WhatsApp — tap Forward to send it with sound to any chat or Favorites."
-                : "Open the Channel post in WhatsApp and tap Forward to send this sticker to friends or groups."}
+              Open our WhatsApp Channel — your sticker is at the bottom of the
+              feed. Tap <strong>Forward</strong> on it to send with sound to
+              any chat or Favorites.
             </p>
             {getForwardTargetUrl(published) && (
               <a
@@ -247,7 +247,7 @@ export function ChannelPublishModal({
                 className="neo-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm text-[#17172D]"
               >
                 <ExternalLink className="h-4 w-4" />
-                Open Sticker & Forward
+                Open in Channel & Forward
               </a>
             )}
           </div>

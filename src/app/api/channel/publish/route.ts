@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  buildChannelPostUrl,
   channelJobKey,
   ChannelPublishRecord,
   channelRecordKey,
@@ -140,12 +139,9 @@ export async function POST(req: NextRequest) {
       if (existingRaw) {
         try {
           const existing = JSON.parse(existingRaw) as ChannelPublishRecord;
-          const postUrl =
-            existing.postUrl ||
-            buildChannelPostUrl(existing.channelUrl, existing.serverId);
           return NextResponse.json({
             ...existing,
-            ...(postUrl ? { postUrl } : {}),
+            postUrl: undefined,
             state: "published",
             alreadyPublished: true,
           });
@@ -215,9 +211,6 @@ export async function POST(req: NextRequest) {
 
     const baseChannelUrl = workerJson.channelUrl || cfg.channelUrl;
     const clampedDuration = Math.max(0.4, Math.min(10, durationSec));
-    const postUrl =
-      buildChannelPostUrl(baseChannelUrl, workerJson.serverId) ||
-      workerJson.postUrl;
 
     if (workerJson.state === "queued" && workerJson.jobId) {
       const queuedRecord: ChannelPublishRecord = {
@@ -256,7 +249,6 @@ export async function POST(req: NextRequest) {
       state: "published",
       messageId: workerJson.messageId,
       serverId: workerJson.serverId,
-      postUrl,
       jobId: workerJson.jobId,
       publishedAt: new Date().toISOString(),
       alreadyPublished: Boolean(workerJson.alreadyPublished),

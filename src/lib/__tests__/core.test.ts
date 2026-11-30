@@ -238,7 +238,7 @@ test("Channel publisher worker HMAC signing and replay window verification", () 
       postUrl: "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l/107",
       channelUrl: "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l",
     }),
-    "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l/107"
+    "https://whatsapp.com/channel/0029Vb9QTzzFMqrYcT5pFP0l"
   );
   assert.equal(
     getForwardTargetUrl({
