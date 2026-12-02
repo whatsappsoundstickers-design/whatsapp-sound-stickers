@@ -63,9 +63,19 @@ export interface UiDictionary {
   footerLocalBadge: string;
   footerProduct: string;
   footerResources: string;
+  footerAbout: string;
+  footerContact: string;
   footerLegal: string;
+  footerPrivacy: string;
+  footerTerms: string;
+  footerDisclaimerLink: string;
+  footerCookies: string;
   footerCookieSettings: string;
   footerDisclaimer: string;
+  consentTitle: string;
+  consentDesc: string;
+  consentEssential: string;
+  consentAcceptAll: string;
 }
 
 const EN_DICT: UiDictionary = {
@@ -74,7 +84,7 @@ const EN_DICT: UiDictionary = {
     "Create WhatsApp sound stickers from images, GIFs, and videos directly in your browser. Add funny sound effects or record your voice, trim up to 10 seconds, and export WhatsApp-ready files with zero signup.",
   navCreator: "Creator",
   navSounds: "Sound Library",
-  navPoc: "Native POC",
+  navPoc: "Compatibility",
   navGuides: "Guides",
   navFaq: "FAQ",
   navMakeCta: "Make a Sticker",
@@ -136,7 +146,7 @@ const EN_DICT: UiDictionary = {
   ],
   compatBadge: "HONEST PLATFORM COMPATIBILITY",
   compatibilityTitle: "WhatsApp Compatibility Guide (Android, iPhone & Desktop)",
-  compatPocBtn: "Open Native Handoff POC",
+  compatPocBtn: "Read Compatibility Guide",
   compatCards: [
     {
       title: "Android Chrome / Edge",
@@ -198,10 +208,21 @@ const EN_DICT: UiDictionary = {
   footerLocalBadge: "Local Browser Processing",
   footerProduct: "Product",
   footerResources: "Resources",
+  footerAbout: "About",
+  footerContact: "Contact",
   footerLegal: "Legal & Privacy",
+  footerPrivacy: "Privacy Policy",
+  footerTerms: "Terms of Service",
+  footerDisclaimerLink: "Disclaimer",
+  footerCookies: "Cookie Policy",
   footerCookieSettings: "Cookie Settings",
   footerDisclaimer:
     "Independent web tool. Not affiliated with, endorsed by, or sponsored by WhatsApp LLC or Meta Platforms, Inc.",
+  consentTitle: "Privacy & Cookie Preferences",
+  consentDesc:
+    "Your sticker media stays locally inside your browser. We use essential storage and Google Consent Mode v2 for optional analytics and advertising.",
+  consentEssential: "Essential Only",
+  consentAcceptAll: "Accept All",
 };
 
 const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
@@ -212,7 +233,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "Crea stickers con sonido para WhatsApp desde imágenes, GIFs y videos en tu navegador. Añade efectos o graba tu voz hasta 10 segundos sin registro.",
     navCreator: "Creador",
     navSounds: "Sonidos",
-    navPoc: "POC Nativo",
+    navPoc: "Compatibilidad",
     navGuides: "Guías",
     navFaq: "Preguntas",
     navMakeCta: "Crear Sticker",
@@ -274,7 +295,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     ],
     compatBadge: "COMPATIBILIDAD HONESTA",
     compatibilityTitle: "Guía de compatibilidad de WhatsApp (Android, iPhone y PC)",
-    compatPocBtn: "Abrir Laboratorio POC Nativo",
+    compatPocBtn: "Leer Guía de Compatibilidad",
     compatCards: [
       {
         title: "Android Chrome / Edge",
@@ -336,10 +357,21 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     footerLocalBadge: "Procesamiento Local",
     footerProduct: "Producto",
     footerResources: "Recursos",
+    footerAbout: "Acerca de",
+    footerContact: "Contacto",
     footerLegal: "Legal y Privacidad",
+    footerPrivacy: "Política de Privacidad",
+    footerTerms: "Términos de Servicio",
+    footerDisclaimerLink: "Aviso Legal",
+    footerCookies: "Política de Cookies",
     footerCookieSettings: "Configurar Cookies",
     footerDisclaimer:
       "Herramienta web independiente. No afiliada ni respaldada por WhatsApp LLC o Meta Platforms, Inc.",
+    consentTitle: "Preferencias de Privacidad y Cookies",
+    consentDesc:
+      "Tus archivos de sticker se procesan localmente en tu navegador. Usamos almacenamiento esencial y Google Consent Mode v2 para analítica y anuncios opcionales.",
+    consentEssential: "Solo Esenciales",
+    consentAcceptAll: "Aceptar Todo",
   },
   pt: {
     metaTitle: "Figurinhas com Som para WhatsApp | Faça Elas Falarem.",
@@ -347,7 +379,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "Crie figurinhas com áudio para WhatsApp a partir de imagens, GIFs e vídeos direto no navegador. Adicione sons ou grave sua voz até 10 segundos grátis.",
     navCreator: "Criador",
     navSounds: "Sons",
-    navPoc: "POC Nativo",
+    navPoc: "Compatibilidade",
     navGuides: "Guias",
     navFaq: "FAQ",
     navMakeCta: "Criar Figurinha",
@@ -409,7 +441,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     ],
     compatBadge: "COMPATIBILIDADE TRANSPARENTE",
     compatibilityTitle: "Guia de compatibilidade do WhatsApp (Android, iPhone e PC)",
-    compatPocBtn: "Abrir POC Nativo",
+    compatPocBtn: "Ler Guia de Compatibilidade",
     compatCards: [
       {
         title: "Android Chrome / Edge",
@@ -471,10 +503,21 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     footerLocalBadge: "Processamento Local",
     footerProduct: "Produto",
     footerResources: "Recursos",
+    footerAbout: "Sobre",
+    footerContact: "Contato",
     footerLegal: "Legal e Privacidade",
+    footerPrivacy: "Política de Privacidade",
+    footerTerms: "Termos de Uso",
+    footerDisclaimerLink: "Aviso Legal",
+    footerCookies: "Política de Cookies",
     footerCookieSettings: "Configurar Cookies",
     footerDisclaimer:
       "Ferramenta web independente. Não afiliada à WhatsApp LLC ou Meta Platforms, Inc.",
+    consentTitle: "Preferências de Privacidade e Cookies",
+    consentDesc:
+      "Suas figurinhas são processadas localmente no navegador. Usamos armazenamento essencial e Google Consent Mode v2 para análises e anúncios opcionais.",
+    consentEssential: "Apenas Essenciais",
+    consentAcceptAll: "Aceitar Tudo",
   },
   ta: {
     metaTitle: "WhatsApp ஒலி ஸ்டிக்கர்கள் | உங்கள் ஸ்டிக்கர்களைப் பேச வைக்கவும்.",
@@ -482,7 +525,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "படங்கள், GIF மற்றும் வீடியோக்களிலிருந்து உலாவியிலேயே WhatsApp ஒலி ஸ்டிக்கர்களை உருவாக்குங்கள். பதிவு இல்லாமல் 10 வினாடிகள் வரை ஒலி சேர்க்கலாம்.",
     navCreator: "உருவாக்கி",
     navSounds: "ஒலி நூலகம்",
-    navPoc: "சோதனை",
+    navPoc: "இணக்கம்",
     navGuides: "வழிகாட்டி",
     navFaq: "கேள்விகள்",
     navMakeCta: "ஸ்டிக்கர் உருவாக்கு",
@@ -544,7 +587,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     ],
     compatBadge: "வெளிப்படையான இணக்கத் தகவல்",
     compatibilityTitle: "WhatsApp இணக்க வழிகாட்டி (Android, iPhone & கணினி)",
-    compatPocBtn: "நேட்டிவ் சோதனைப் பக்கம்",
+    compatPocBtn: "இணக்க வழிகாட்டியைப் படி",
     compatCards: [
       {
         title: "Android Chrome / Edge",
@@ -606,10 +649,21 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     footerLocalBadge: "உள்ளூர் உலாவி செயலாக்கம்",
     footerProduct: "தயாரிப்பு",
     footerResources: "வளங்கள்",
+    footerAbout: "எங்களைப் பற்றி",
+    footerContact: "தொடர்பு கொள்ள",
     footerLegal: "சட்டம் & தனியுரிமை",
+    footerPrivacy: "தனியுரிமைக் கொள்கை",
+    footerTerms: "சேவை விதிமுறைகள்",
+    footerDisclaimerLink: "பொறுப்புத் துறப்பு",
+    footerCookies: "குக்கீ கொள்கை",
     footerCookieSettings: "குக்கீ அமைப்புகள்",
     footerDisclaimer:
       "சுயாதீன இணைய கருவி. WhatsApp LLC அல்லது Meta Platforms, Inc. உடன் இணைக்கப்படவில்லை.",
+    consentTitle: "தனியுரிமை & குக்கீ விருப்பங்கள்",
+    consentDesc:
+      "உங்கள் ஸ்டிக்கர் கோப்புகள் உலாவியிலேயே உள்ளூரில் செயலாக்கப்படுகின்றன. அத்தியாவசிய சேமிப்பு மற்றும் விருப்ப விளம்பரங்களுக்கு Google Consent Mode v2 பயன்படுத்துகிறோம்.",
+    consentEssential: "அத்தியாவசியம் மட்டும்",
+    consentAcceptAll: "அனைத்தையும் ஏற்கவும்",
   },
   si: {
     metaTitle: "WhatsApp ශබ්ද ස්ටිකර් | ඔබේ ස්ටිකර් කතා කරවන්න.",
@@ -617,7 +671,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "පින්තූර, GIF සහ වීඩියෝ වලින් බ්‍රව්සරය තුළම WhatsApp ශබ්ද ස්ටිකර් සාදන්න. ලියාපදිංචියකින් තොරව තත්පර 10 දක්වා ශබ්ද එක් කරන්න.",
     navCreator: "නිර්මාපකය",
     navSounds: "ශබ්ද එකතුව",
-    navPoc: "පරීක්ෂණය",
+    navPoc: "ගැළපුම",
     navGuides: "මගපෙන්වීම්",
     navFaq: "ප්‍රශ්න",
     navMakeCta: "ස්ටිකරයක් සාදන්න",
@@ -679,7 +733,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     ],
     compatBadge: "සත්‍ය ගැළපුම් තොරතුරු",
     compatibilityTitle: "WhatsApp ගැළපුම් මාර්ගෝපදේශය (Android, iPhone සහ PC)",
-    compatPocBtn: "Native POC පරීක්ෂණය",
+    compatPocBtn: "ගැළපුම් මාර්ගෝපදේශය කියවන්න",
     compatCards: [
       {
         title: "Android Chrome / Edge",
@@ -741,10 +795,21 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     footerLocalBadge: "දේශීය බ්‍රව්සර් සැකසුම",
     footerProduct: "නිෂ්පාදනය",
     footerResources: "සම්පත්",
+    footerAbout: "අප ගැන",
+    footerContact: "සම්බන්ධ වන්න",
     footerLegal: "නීතිමය සහ පෞද්ගලිකත්වය",
+    footerPrivacy: "පෞද්ගලිකත්ව ප්‍රතිපත්තිය",
+    footerTerms: "සේවා නියමයන්",
+    footerDisclaimerLink: "වියාචනය",
+    footerCookies: "Cookie ප්‍රතිපත්තිය",
     footerCookieSettings: "Cookie සැකසුම්",
     footerDisclaimer:
       "ස්වාධීන වෙබ් මෙවලමකි. WhatsApp LLC හෝ Meta Platforms, Inc. සමඟ සම්බන්ධ නොවේ.",
+    consentTitle: "පෞද්ගලිකත්ව සහ Cookie මනාපයන්",
+    consentDesc:
+      "ඔබේ ස්ටිකර් ගොනු බ්‍රව්සරය තුළම සකසනු ලැබේ. අත්‍යවශ්‍ය ගබඩා කිරීම සහ විකල්ප දැන්වීම් සඳහා Google Consent Mode v2 භාවිතා වේ.",
+    consentEssential: "අත්‍යවශ්‍ය පමණයි",
+    consentAcceptAll: "සියල්ල පිළිගන්න",
   },
   hi: {
     metaTitle: "WhatsApp साउंड स्टिकर मेकर | अपने स्टिकर को बोलने दें.",
@@ -752,7 +817,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "सीधे ब्राउज़र में फोटो, GIF और वीडियो से WhatsApp साउंड स्टिकर बनाएं। बिना साइन-अप 10 सेकंड तक आवाज़ या साउंड इफेक्ट जोड़ें।",
     navCreator: "क्रिएटर",
     navSounds: "साउंड लाइब्रेरी",
-    navPoc: "नेटिव टेस्ट",
+    navPoc: "कम्पैटिबिलिटी",
     navGuides: "गाइड",
     navFaq: "सवाल",
     navMakeCta: "स्टिकर बनाएं",
@@ -814,7 +879,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     ],
     compatBadge: "सही कम्पैटिबिलिटी जानकारी",
     compatibilityTitle: "WhatsApp कम्पैटिबिलिटी गाइड (Android, iPhone और डेस्कटॉप)",
-    compatPocBtn: "नेटिव हैंडऑफ POC खोलें",
+    compatPocBtn: "कम्पैटिबिलिटी गाइड पढ़ें",
     compatCards: [
       {
         title: "Android Chrome / Edge",
@@ -876,10 +941,21 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     footerLocalBadge: "लोकल ब्राउज़र प्रोसेसिंग",
     footerProduct: "प्रोडक्ट",
     footerResources: "रिसोर्स",
+    footerAbout: "हमारे बारे में",
+    footerContact: "संपर्क करें",
     footerLegal: "कानूनी और गोपनीयता",
+    footerPrivacy: "गोपनीयता नीति",
+    footerTerms: "सेवा की शर्तें",
+    footerDisclaimerLink: "अस्वीकरण",
+    footerCookies: "कुकी नीति",
     footerCookieSettings: "कुकी सेटिंग्स",
     footerDisclaimer:
       "स्वतंत्र वेब टूल। WhatsApp LLC या Meta Platforms, Inc. से संबद्ध नहीं है।",
+    consentTitle: "गोपनीयता और कुकी प्राथमिकताएं",
+    consentDesc:
+      "आपकी स्टिकर मीडिया फाइलें ब्राउज़र में लोकली प्रोसेस होती हैं। वैकल्पिक विश्लेषण और विज्ञापनों के लिए हम आवश्यक स्टोरेज और Google Consent Mode v2 का उपयोग करते हैं।",
+    consentEssential: "केवल आवश्यक",
+    consentAcceptAll: "सभी स्वीकार करें",
   },
   ar: {
     metaTitle: "ملصقات واتساب بالصوت | اجعل ملصقاتك تتكلم.",
@@ -887,7 +963,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "أنشئ ملصقات واتساب صوتية من الصور وملفات GIF والفيديو مباشرة في المتصفح. أضف مؤثرات صوتية أو سجل صوتك حتى 10 ثوانٍ مجاناً بدون تسجيل.",
     navCreator: "الصانع",
     navSounds: "مكتبة الأصوات",
-    navPoc: "اختبار المشاركة",
+    navPoc: "التوافق",
     navGuides: "الشروحات",
     navFaq: "الأسئلة",
     navMakeCta: "اصنع ملصقاً",
@@ -949,7 +1025,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     ],
     compatBadge: "دليل التوافق الشفاف",
     compatibilityTitle: "دليل توافق واتساب (أندرويد وآيفون والكمبيوتر)",
-    compatPocBtn: "فتح مختبر المشاركة التجريبي",
+    compatPocBtn: "اقرأ دليل التوافق",
     compatCards: [
       {
         title: "أندرويد (Chrome / Edge)",
@@ -1011,10 +1087,21 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     footerLocalBadge: "معالجة محلية في المتصفح",
     footerProduct: "المنتج",
     footerResources: "المصادر",
+    footerAbout: "من نحن",
+    footerContact: "اتصل بنا",
     footerLegal: "القانون والخصوصية",
+    footerPrivacy: "سياسة الخصوصية",
+    footerTerms: "شروط الخدمة",
+    footerDisclaimerLink: "إخلاء المسؤولية",
+    footerCookies: "سياسة ملفات الارتباط",
     footerCookieSettings: "إعدادات ملفات الارتباط",
     footerDisclaimer:
       "أداة ويب مستقلة غير تابعة لشركة WhatsApp LLC أو Meta Platforms, Inc.",
+    consentTitle: "تفضيلات الخصوصية وملفات الارتباط",
+    consentDesc:
+      "تُعالج ملفات الملصقات محلياً داخل متصفحك. نستخدم التخزين الأساسي ووضع الموافقة Google Consent Mode v2 للتحليلات والإعلانات الاختيارية.",
+    consentEssential: "الأساسية فقط",
+    consentAcceptAll: "قبول الكل",
   },
 };
 

@@ -1,36 +1,167 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { EditorialPage } from "@/components/seo/EditorialPage";
+import { OpenCookieConsentButton } from "@/components/seo/OpenCookieConsentButton";
+import { SITE_CONFIG } from "@/lib/seo/site-config";
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
   description:
-    "Details on essential local storage and Google Consent Mode v2 cookie choices.",
+    "How browser localStorage, Google Consent Mode v2, security tokens, and optional advertising cookies work on www.whatsappsoundstickers.com.",
   alternates: { canonical: "/cookie-policy" },
 };
 
 export default function CookiePolicyPage() {
   return (
     <EditorialPage
-      badge="Cookies"
+      badge="Cookies & Storage"
       title="Cookie Policy"
-      subtitle="How cookies and Consent Mode v2 work on whatsappsoundstickers.com."
+      subtitle={`Last updated: December 2, 2026 • Transparent guide to cookies and browser storage on ${SITE_CONFIG.domain}.`}
     >
-      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-        Essential Storage
-      </h2>
       <p>
-        We store your consent preference in browser <code>localStorage</code>{" "}
-        (key <code>wss_consent_v2</code>). Your sticker media is never stored in
-        cookies or server databases.
+        This Cookie Policy explains what cookies, browser{" "}
+        <code>localStorage</code> entries, and consent signals may be set when
+        you visit <strong>{SITE_CONFIG.shortName}</strong> ({SITE_CONFIG.domain}
+        ). Because our interactive sticker creation pipeline runs locally using
+        HTML5 Canvas, Web Audio API, and FFmpeg WebAssembly, your images,
+        videos, and voice recordings are stored temporarily only in browser RAM
+        during editing—never inside cookies or tracking storage.
       </p>
+
       <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-        Analytics & Advertising Cookies (Consent Mode v2)
+        1. Browser Storage vs. HTTP Cookies Explained
       </h2>
       <p>
-        By default, <code>ad_storage</code>, <code>ad_user_data</code>,{" "}
-        <code>ad_personalization</code>, and <code>analytics_storage</code> are
-        set to <code>denied</code>. You may accept or decline optional cookies
-        at any time using the Cookie Settings link in the footer.
+        Websites commonly combine first-party browser storage keys (held on your
+        device to remember interface choices) with optional HTTP cookies used by
+        security widgets or consented advertising partners. The table below lists
+        the exact mechanisms relevant to this website:
+      </p>
+
+      <div className="overflow-x-auto rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC]">
+        <table className="w-full text-left text-xs sm:text-sm">
+          <thead className="border-b-2 border-[#17172D] bg-[#FFD43B] text-[#17172D]">
+            <tr>
+              <th className="px-4 py-2.5 font-extrabold">Mechanism / Key</th>
+              <th className="px-4 py-2.5 font-extrabold">Category</th>
+              <th className="px-4 py-2.5 font-extrabold">Purpose &amp; Lifespan</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#17172D]/15 text-[#17172D]/85">
+            <tr>
+              <td className="px-4 py-2.5 font-mono text-xs font-bold">
+                wss_consent_v2
+              </td>
+              <td className="px-4 py-2.5 font-semibold">
+                Essential (localStorage)
+              </td>
+              <td className="px-4 py-2.5">
+                Stores your privacy bar choice (&ldquo;Essential Only&rdquo; or
+                &ldquo;Accept All&rdquo;) locally until cleared so the banner
+                respects your selection across page views.
+              </td>
+            </tr>
+            <tr>
+              <td className="px-4 py-2.5 font-mono text-xs font-bold">
+                wss_lang
+              </td>
+              <td className="px-4 py-2.5 font-semibold">
+                Functional (localStorage)
+              </td>
+              <td className="px-4 py-2.5">
+                Remembers your chosen interface language (English, Español,
+                Português, தமிழ், සිංහල, हिन्दी, or العربية) when switching
+                translations.
+              </td>
+            </tr>
+            <tr>
+              <td className="px-4 py-2.5 font-semibold">
+                Google AdSense Cookies
+              </td>
+              <td className="px-4 py-2.5 font-semibold">
+                Advertising (Optional / Consent-Gated)
+              </td>
+              <td className="px-4 py-2.5">
+                When Google AdSense is enabled and permitted by your consent
+                choices, Google and partners use advertising cookies to deliver
+                relevant ads, limit repeat impressions, and prevent ad fraud.
+              </td>
+            </tr>
+            <tr>
+              <td className="px-4 py-2.5 font-semibold">
+                Cloudflare Turnstile
+              </td>
+              <td className="px-4 py-2.5 font-semibold">Security (Optional)</td>
+              <td className="px-4 py-2.5">
+                Where active on optional submission endpoints, distinguishes real
+                human visitors from automated spam scripts without selling
+                advertising profiles.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+        2. Google Consent Mode v2 &amp; EEA / UK / Swiss Visitors
+      </h2>
+      <p>
+        Before optional advertising or analytics scripts execute on any page,
+        our document header initializes Google Consent Mode v2 with{" "}
+        <code>ad_storage</code>, <code>ad_user_data</code>,{" "}
+        <code>ad_personalization</code>, and <code>analytics_storage</code>{" "}
+        defaulting to <code>denied</code> (including region-scoped defaults for
+        EEA, UK, and Swiss visitors). Selecting &ldquo;Essential Only&rdquo;
+        keeps those flags denied; selecting &ldquo;Accept All&rdquo; grants
+        consent signals in <code>wss_consent_v2</code>. When AdSense serves ads
+        in the EEA, UK, or Switzerland, a Google-certified IAB TCF Consent
+        Management Platform handles regulatory partner disclosures.
+      </p>
+
+      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+        3. Manage Preferences or Opt Out Anytime
+      </h2>
+      <p>
+        You stay in full control of browser storage and personalized ad
+        settings. You can reopen our preference prompt anytime below, clear{" "}
+        <code>localStorage</code> and cookies inside Chrome, Safari, Edge, or
+        Firefox site settings, or customize personalized advertising across
+        websites using Google&apos;s and industry opt-out controls:
+      </p>
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        <OpenCookieConsentButton />
+        <a
+          href="https://myadcenter.google.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs font-extrabold text-[#3155E8] underline sm:text-sm"
+        >
+          Google My Ad Center
+        </a>
+        <a
+          href="https://www.aboutads.info/choices/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs font-extrabold text-[#3155E8] underline sm:text-sm"
+        >
+          Digital Advertising Alliance Opt-Out
+        </a>
+      </div>
+
+      <p className="pt-2 text-sm text-[#17172D]/80">
+        For full details on contact inquiry retention, server rate-limiting,
+        and regional privacy rights, read our{" "}
+        <Link
+          href="/privacy-policy"
+          className="font-bold text-[#3155E8] underline"
+        >
+          Privacy Policy
+        </Link>{" "}
+        or message us via{" "}
+        <Link href="/contact" className="font-bold text-[#3155E8] underline">
+          Contact Us
+        </Link>
+        .
       </p>
     </EditorialPage>
   );

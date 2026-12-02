@@ -1,40 +1,168 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { EditorialPage } from "@/components/seo/EditorialPage";
+import { CopyEmailButton } from "@/components/contact/CopyEmailButton";
+import { ContactForm } from "@/components/contact/ContactForm";
 import { SITE_CONFIG } from "@/lib/seo/site-config";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: "Contact Us & Copyright Takedown Inquiries",
   description:
-    "Get in touch with the WhatsApp Sound Stickers team for support, feedback, or content removal requests.",
+    "Contact WhatsApp Sound Stickers for browser troubleshooting, privacy/GDPR deletion requests, editorial feedback, or copyright/DMCA takedown notices.",
   alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
   return (
     <EditorialPage
-      badge="Contact"
+      badge="Contact & Support"
       title="Contact Us"
-      subtitle="Questions, bug reports, or community moderation inquiries."
+      subtitle="Questions, bug reports, privacy requests, and copyright takedown notices."
     >
       <p>
-        Have feedback on browser codec support, want to report an issue with a
-        community sticker, or need copyright removal? Reach us directly by email:
+        We welcome constructive feedback, browser compatibility bug reports,
+        documentation corrections, privacy inquiries, and formal rights-holder
+        notices. Use the online form below to log a message directly or copy our
+        support address to reach us from your preferred mail provider. Because{" "}
+        <strong>{SITE_CONFIG.shortName}</strong> ({SITE_CONFIG.domain}) operates
+        independently as an online web utility, we do not maintain a telephone
+        support center or accept physical mail at a public street address.
       </p>
-      <div className="rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-4">
-        <p className="text-xs font-extrabold uppercase text-[#17172D]/70">
-          Support & Moderation Email
-        </p>
-        <a
-          href={`mailto:${SITE_CONFIG.email}`}
-          className="mt-1 inline-block font-[var(--font-display)] text-lg font-extrabold text-[#3155E8] underline"
-        >
-          {SITE_CONFIG.email}
-        </a>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2.5 rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-4">
+          <p className="text-xs font-extrabold uppercase text-[#17172D]/70">
+            Direct Support &amp; Moderation Email
+          </p>
+          <a
+            href={`mailto:${SITE_CONFIG.email}`}
+            className="block font-[var(--font-display)] text-lg font-extrabold text-[#3155E8] underline break-all"
+          >
+            {SITE_CONFIG.email}
+          </a>
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <CopyEmailButton email={SITE_CONFIG.email} />
+          </div>
+          <p className="text-xs text-[#17172D]/75">
+            Ideal when attaching screenshots, codec error messages, or formal
+            DMCA ownership paperwork.
+          </p>
+        </div>
+
+        <div className="space-y-2 rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-4">
+          <p className="text-xs font-extrabold uppercase text-[#17172D]/70">
+            Response Time &amp; Quick Diagnostics
+          </p>
+          <p className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
+            2–3 Business Days
+          </p>
+          <p className="text-xs leading-relaxed text-[#17172D]/80">
+            Verified copyright removal and privacy requests are prioritized. If
+            your webmail app is closed, draft your message below and use the{" "}
+            <strong>Copy Message Text</strong> button alongside{" "}
+            <strong>Send Message</strong>.
+          </p>
+          <p className="text-xs text-[#17172D]/75">
+            Check self-help first:{" "}
+            <Link href="/faq" className="font-bold text-[#3155E8] underline">
+              FAQ
+            </Link>{" "}
+            •{" "}
+            <Link
+              href="/blog/troubleshooting-whatsapp-sticker-audio-sync-and-export-errors"
+              className="font-bold text-[#3155E8] underline"
+            >
+              Troubleshooting Guide
+            </Link>
+          </p>
+        </div>
       </div>
-      <p>
-        For support or takedown inquiries, please include the details of your
-        request so we can assist promptly.
-      </p>
+
+      <ContactForm />
+
+      <section className="space-y-2.5 pt-2">
+        <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+          Helpful Details to Include in Bug Reports
+        </h2>
+        <p>
+          When reporting a video decoding problem, microphone permission prompt,
+          or playback sync issue, including a few technical details helps us
+          reproduce and fix it faster:
+        </p>
+        <ul className="list-disc space-y-1.5 pl-5 text-sm text-[#17172D]/85">
+          <li>
+            Your operating system and browser version (for example, Android 15
+            Chrome, iPhone Safari, or Windows Edge).
+          </li>
+          <li>
+            Input file formats you tested (PNG, GIF, HEVC MOV, MP4, MP3, M4A)
+            and approximate duration in seconds.
+          </li>
+          <li>
+            Whether an error happened during preview playback, FFmpeg bundle
+            encoding, or device share sheet handoff.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-3 pt-2">
+        <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+          Copyright &amp; DMCA Removal Procedure
+        </h2>
+        <p>
+          Our website does not host a public user sticker gallery, and all 17
+          built-in sound presets are synthesized procedurally using the Web
+          Audio API without third-party audio samples. However, if you believe
+          any reference, guide example, or optional Community Channel post
+          infringes your copyright, choose{" "}
+          <strong>Copyright / DMCA Removal Request</strong> above or email{" "}
+          <a
+            href={`mailto:${SITE_CONFIG.email}`}
+            className="font-bold text-[#3155E8] underline"
+          >
+            {SITE_CONFIG.email}
+          </a>{" "}
+          with:
+        </p>
+        <ul className="list-disc space-y-1.5 pl-5 text-sm text-[#17172D]/85">
+          <li>
+            A clear description of the copyrighted audio or visual work you own
+            or are authorized to enforce.
+          </li>
+          <li>
+            The exact page URL or optional Channel reference identifier where
+            the material appears.
+          </li>
+          <li>
+            Your full name and active reply email address so we can follow up
+            and confirm resolution.
+          </li>
+          <li>
+            A good-faith statement confirming the disputed use is not authorized
+            by the copyright holder, its agent, or applicable law.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5 pt-2">
+        <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+          Privacy, Consent &amp; Data Access Inquiries
+        </h2>
+        <p>
+          All local sticker creation happens strictly in browser memory, so we
+          never hold copies of your private images, GIFs, or microphone audio.
+          For questions regarding temporary form records or Cookie/Consent Mode
+          preferences, review our{" "}
+          <Link
+            href="/privacy-policy"
+            className="font-bold text-[#3155E8] underline"
+          >
+            Privacy Policy
+          </Link>{" "}
+          or select <strong>Privacy / GDPR / Data Deletion Request</strong>{" "}
+          above.
+        </p>
+      </section>
     </EditorialPage>
   );
 }

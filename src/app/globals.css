@@ -156,3 +156,8 @@
 .animate-float-sticker {
   animation: floatSlow 3.8s ease-in-out infinite;
 }
+
+/* Collapse unfilled Google AdSense units cleanly without blank gaps */
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}

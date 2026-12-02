@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "@fontsource/bricolage-grotesque/600.css";
 import "@fontsource/bricolage-grotesque/700.css";
 import "@fontsource/bricolage-grotesque/800.css";
@@ -14,6 +13,31 @@ import { ConsentBanner } from "@/components/seo/ConsentBanner";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { SITE_CONFIG } from "@/lib/seo/site-config";
 
+const RAW_ADSENSE_ID = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "").trim();
+const VALID_ADSENSE_CLIENT_ID = /^ca-pub-\d{10,20}$/.test(RAW_ADSENSE_ID)
+  ? RAW_ADSENSE_ID
+  : null;
+
+const CONSENT_MODE_INIT_SCRIPT = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+gtag('consent', 'default', {
+  'ad_storage': 'denied',
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied',
+  'analytics_storage': 'denied',
+  'regions': ['AT','BE','BG','CH','CY','CZ','DE','DK','EE','ES','FI','FR','GB','GR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK'],
+  'wait_for_update': 500
+});
+gtag('consent', 'default', {
+  'ad_storage': 'denied',
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied',
+  'analytics_storage': 'denied',
+  'wait_for_update': 500
+});
+`.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
   title: {
@@ -22,6 +46,20 @@ export const metadata: Metadata = {
   },
   description: SITE_CONFIG.description,
   keywords: SITE_CONFIG.keywords,
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-icon",
+  },
+  ...(VALID_ADSENSE_CLIENT_ID
+    ? {
+        other: {
+          "google-adsense-account": VALID_ADSENSE_CLIENT_ID,
+        },
+      }
+    : {}),
   alternates: {
     canonical: "/",
   },
@@ -49,22 +87,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Google Consent Mode v2 default denied before any analytics/ads */}
-        <Script id="consent-mode-v2" strategy="beforeInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('consent', 'default', {
-              'ad_storage': 'denied',
-              'ad_user_data': 'denied',
-              'ad_personalization': 'denied',
-              'analytics_storage': 'denied',
-              'wait_for_update': 500
-            });
-          `}
-        </Script>
+        <script
+          dangerouslySetInnerHTML={{ __html: CONSENT_MODE_INIT_SCRIPT }}
+        />
+        {VALID_ADSENSE_CLIENT_ID && (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${VALID_ADSENSE_CLIENT_ID}`}
+            crossOrigin="anonymous"
+          />
+        )}
       </head>
       <body className="flex min-h-screen flex-col bg-cream-dots text-[#17172D] antialiased">
         <I18nProvider>

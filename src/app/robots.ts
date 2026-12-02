@@ -7,6 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
+        disallow: ["/api/", "/native-handoff-test"],
       },
     ],
     sitemap: `${SITE_CONFIG.url}/sitemap.xml`,

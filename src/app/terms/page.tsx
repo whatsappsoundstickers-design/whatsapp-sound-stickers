@@ -1,44 +1,123 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { EditorialPage } from "@/components/seo/EditorialPage";
+import { SITE_CONFIG } from "@/lib/seo/site-config";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "Terms of service for using WhatsApp Sound Stickers in your browser.",
+    "Terms governing acceptable use, intellectual property, synthesized sound licenses, DMCA notices, and service limitations for WhatsApp Sound Stickers.",
   alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
   return (
     <EditorialPage
-      badge="Terms"
+      badge="Terms of Service"
       title="Terms of Service"
-      subtitle="Last updated: November 29, 2026"
+      subtitle="Last updated: December 2, 2026"
     >
-      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-        1. Acceptable Use
-      </h2>
       <p>
-        You are responsible for the images, videos, and audio clips you process
-        or share using this website. Do not submit illegal, defamatory,
-        harassing, spam, or sexually explicit content to the optional WhatsApp
-        Channel publisher.
+        By accessing or using <strong>{SITE_CONFIG.shortName}</strong> (
+        {SITE_CONFIG.domain}), you agree to the terms outlined below. If you do
+        not agree with these terms, please discontinue using the website.
       </p>
+
       <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-        2. Intellectual Property
+        1. Purpose &amp; Eligibility
       </h2>
       <p>
-        You retain full ownership of media you create locally. By opting in to
-        post a sticker to the public WhatsApp Channel, you confirm you hold
-        the rights to share that visual and audio.
+        {SITE_CONFIG.brandName} provides a free, browser-based multimedia studio
+        and educational guides designed to help visitors create synchronized
+        visual and audio stickers in standard web formats (MP4, WebP, OGG Opus,
+        MP3, and JPG). You confirm that you are of legal age in your
+        jurisdiction (or have verifiable parental permission where required) to
+        use this web service.
       </p>
+
       <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-        3. Service Availability
+        2. Acceptable Use &amp; Prohibited Conduct
+      </h2>
+      <p>You agree not to use this website or its endpoints to:</p>
+      <ul className="list-disc space-y-1.5 pl-5 text-sm text-[#17172D]/85">
+        <li>
+          Process, upload, or attempt to forward illegal, non-consensual,
+          sexually explicit, hateful, harassing, defamatory, or fraudulent
+          material.
+        </li>
+        <li>
+          Bypass rate limits, automate spam submissions, inject malicious code,
+          or overload server APIs (<code>/api/contact</code> or optional{" "}
+          <code>/api/channel/*</code> endpoints).
+        </li>
+        <li>
+          Misrepresent generated exports as an official product endorsed by
+          WhatsApp LLC or Meta Platforms, Inc.
+        </li>
+      </ul>
+
+      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+        3. Intellectual Property &amp; Built-In Sound Library
       </h2>
       <p>
-        This tool is provided &ldquo;as is&rdquo; without warranties regarding
-        third-party platform changes, including updates to WhatsApp or mobile OS
-        sharing policies.
+        You retain ownership of original photos, artwork, videos, and voice
+        recordings that you edit locally inside your browser. By opting in to
+        any public Channel forwarding feature (when available), you represent
+        that you hold all necessary rights and licenses to publish both the
+        visual media and audio track publicly, and you acknowledge we may remove
+        or decline any submission at our sole discretion.
+      </p>
+      <p>
+        Our built-in 17 Sound Library presets are procedurally synthesized in
+        code using the Web Audio API rather than sourced from third-party
+        recordings, and our starter sample badges are custom geometric SVG
+        templates. You are free to mix them into personal reaction stickers and
+        exports created with this studio.
+      </p>
+
+      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+        4. Copyright Infringement &amp; DMCA Notice
+      </h2>
+      <p>
+        We respect the intellectual property rights of creators, musicians,
+        studios, and brands. If you believe any content accessible through our
+        website or optional Channel link infringes your copyright, please submit
+        a formal removal request through our{" "}
+        <Link href="/contact" className="font-bold text-[#3155E8] underline">
+          Contact &amp; DMCA page
+        </Link>{" "}
+        or email{" "}
+        <a
+          href={`mailto:${SITE_CONFIG.email}`}
+          className="font-bold text-[#3155E8] underline"
+        >
+          {SITE_CONFIG.email}
+        </a>
+        .
+      </p>
+
+      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+        5. Third-Party Platforms &amp; Compatibility Changes
+      </h2>
+      <p>
+        Because browser engines (Chrome, Safari, Edge, Firefox) and mobile
+        messaging apps (Android and iOS WhatsApp builds) change their security
+        sandboxes, file-size limits, and Web Share behavior independently, we do
+        not guarantee that exported files will automatically register as native
+        in-app sound stickers across every device or OS update.
+      </p>
+
+      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+        6. Disclaimer of Warranties &amp; Limitation of Liability
+      </h2>
+      <p>
+        The website, interactive studio, exported binaries, and educational
+        guides are provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;
+        without warranties of any kind, express or implied. To the fullest
+        extent permitted by applicable law, {SITE_CONFIG.brandName} shall not be
+        liable for indirect, incidental, or consequential damages resulting from
+        browser crashes, lost unsaved edits, third-party app updates, or
+        user-created content.
       </p>
     </EditorialPage>
   );

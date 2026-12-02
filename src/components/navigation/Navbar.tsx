@@ -15,9 +15,10 @@ export function Navbar() {
 
   const navLinks = [
     { href: `${hashBase}studio`, label: t.navCreator },
-    { href: `${hashBase}sounds`, label: t.navSounds },
     { href: "/blog", label: t.navGuides },
     { href: "/faq", label: t.navFaq },
+    { href: "/about", label: t.footerAbout },
+    { href: "/contact", label: t.footerContact },
   ];
 
   return (

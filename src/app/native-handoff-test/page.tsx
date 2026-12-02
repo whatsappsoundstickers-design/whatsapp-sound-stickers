@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { NativeHandoffLab } from "@/components/native-handoff/NativeHandoffLab";
 
 export const metadata: Metadata = {
-  title: "Native WhatsApp Handoff POC & Browser Capability Lab",
+  title: "Browser Capability & Handoff Reference",
   description:
-    "Live proof of concept testing Web Share API, deep links, WebP EXIF 0x5741 metadata, and Android/iOS native sticker pack boundaries from a pure website.",
+    "Diagnostic test bench inspecting Web Share API file support, deep links, and WebP EXIF 0x5741 metadata across mobile browsers.",
+  robots: {
+    index: false,
+    follow: false,
+  },
   alternates: {
-    canonical: "/native-handoff-test",
+    canonical: "/blog/android-ios-whatsapp-native-sticker-handoff-explained",
   },
 };
 

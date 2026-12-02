@@ -30,6 +30,8 @@ import {
   getLocalePath,
 } from "../i18n/locales.ts";
 import { getDictionary } from "../i18n/dictionaries.ts";
+import { BLOG_ARTICLES, FAQ_ITEMS } from "../seo/content-data.ts";
+import { SITE_CONFIG } from "../seo/site-config.ts";
 
 test("WebP EXIF 0x5741 injector & verifier handles RIFF/VP8X, odd padding, deduplication, and sound-sha256", async () => {
   // Minimal valid 512x512 VP8L WebP (odd payload length 13 bytes -> tests padding!)
@@ -277,5 +279,58 @@ test("Multi-language dictionaries, unprefixed en path, and Arabic RTL metadata",
     assert.equal(dict.faqItems.length, 6);
     assert.equal(dict.seoBullets.length, 4);
     assert.ok(dict.footerDisclaimer.length > 5);
+    assert.ok(dict.footerAbout.length > 1);
+    assert.ok(dict.footerContact.length > 1);
+    assert.ok(dict.footerPrivacy.length > 1);
+    assert.ok(dict.consentTitle.length > 3);
+    assert.ok(dict.consentEssential.length > 2);
+    assert.ok(dict.consentAcceptAll.length > 2);
+    assert.ok(!/poc/i.test(dict.navPoc));
+    assert.ok(!/poc/i.test(dict.compatPocBtn));
+  }
+});
+
+test("Site config, guides library, and FAQ meet canonical & editorial quality checks", () => {
+  assert.ok(!/creater/i.test(SITE_CONFIG.brandName));
+  assert.ok(!SITE_CONFIG.url.endsWith("/"));
+  assert.notEqual(SITE_CONFIG.url, "https://whatsappsoundstickers.com");
+
+  const forbiddenEditorial =
+    /\b(?:youtube|youtu\.be|tiktok|instagram|y2mate|yt-dlp|nsfw|porn|casino|pirat(?:e|ed|ing|cy)|offline)\b/i;
+
+  assert.ok(BLOG_ARTICLES.length >= 9);
+  for (const post of BLOG_ARTICLES) {
+    assert.ok(post.slug.length > 5);
+    assert.ok(post.keyTakeaways.length >= 3);
+    assert.ok(post.sections.length >= 2);
+    const bodyText = [
+      post.title,
+      post.description,
+      ...post.keyTakeaways,
+      ...post.sections.flatMap((s) => [
+        s.heading,
+        ...s.paragraphs,
+        ...(s.bullets || []),
+      ]),
+    ].join(" ");
+    const wordCount = bodyText.trim().split(/\s+/).length;
+    assert.ok(
+      wordCount >= 420,
+      `Expected >= 420 words in ${post.slug}, got ${wordCount}`
+    );
+    assert.equal(
+      forbiddenEditorial.test(bodyText),
+      false,
+      `Unexpected policy keyword in ${post.slug}`
+    );
+  }
+
+  assert.ok(FAQ_ITEMS.length >= 14);
+  for (const faq of FAQ_ITEMS) {
+    assert.ok(!/Community Gallery/i.test(faq.answer));
+    assert.equal(
+      forbiddenEditorial.test(`${faq.question} ${faq.answer}`),
+      false
+    );
   }
 });

@@ -14,13 +14,21 @@ export default function HomePage() {
       "@context": "https://schema.org",
       "@type": "Organization",
       name: SITE_CONFIG.brandName,
+      alternateName: SITE_CONFIG.shortName,
       url: SITE_CONFIG.url,
       email: SITE_CONFIG.email,
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: SITE_CONFIG.email,
+        url: `${SITE_CONFIG.url}/contact`,
+      },
     },
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE_CONFIG.shortName,
+      description: SITE_CONFIG.description,
       url: SITE_CONFIG.url,
     },
     {
@@ -30,6 +38,8 @@ export default function HomePage() {
       url: SITE_CONFIG.url,
       applicationCategory: "MultimediaApplication",
       operatingSystem: "Any",
+      browserRequirements:
+        "Modern browser with HTML5 Canvas, Web Audio API, and WebAssembly support",
       offers: {
         "@type": "Offer",
         price: "0",
@@ -50,7 +60,7 @@ export default function HomePage() {
         {
           "@type": "HowToStep",
           name: "Add sound or record voice",
-          text: "Pick a sound preset, upload MP3/WAV/M4A/OGG, or record up to 10 seconds with your microphone.",
+          text: "Pick a built-in synthesized sound preset, upload MP3/WAV/M4A/OGG, or record up to 10 seconds with your microphone.",
         },
         {
           "@type": "HowToStep",
@@ -62,7 +72,7 @@ export default function HomePage() {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: FAQ_ITEMS.map((item) => ({
+      mainEntity: FAQ_ITEMS.slice(0, 6).map((item) => ({
         "@type": "Question",
         name: item.question,
         acceptedAnswer: {

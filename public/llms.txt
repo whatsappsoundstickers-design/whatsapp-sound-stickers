@@ -1,13 +1,15 @@
-# WhatsApp Sound Stickers (whatsappsoundstickers.com)
+# WhatsApp Sound Stickers (www.whatsappsoundstickers.com)
 
-> Free, browser-based WhatsApp Sound Sticker Maker with local FFmpeg WebAssembly processing, Web Audio sound synthesis & voice recording, and transparent Android/iOS native handoff research.
+> Independent, browser-based WhatsApp Sound Sticker Maker with local FFmpeg WebAssembly processing, procedural Web Audio sound synthesis & voice filters, and transparent Android/iOS compatibility guides.
 
 ## Core Pages
-- /: Interactive Sound Sticker Studio (image, GIF, video + sound library, upload, or microphone recording -> synchronized 512x512 MP4, adaptive WebP <= 950 KB, OGG Opus, MP3, cover JPG).
-- /native-handoff-test: Independent proof-of-concept testing Web Share API, deep links, ClipboardItem UTIs, and RIFF/VP8X EXIF tag 0x5741 metadata.
-- /blog: Tutorials and technical breakdowns.
-- /faq: Frequently asked questions.
+- /: Interactive Sound Sticker Studio (image, GIF, video + sound library, audio upload, or microphone recording -> synchronized 512x512 MP4, adaptive WebP <= 950 KB, OGG Opus, MP3, cover JPG).
+- /blog: Tutorials, codec references, optimization guides, and troubleshooting articles.
+- /faq: Frequently asked questions covering sticker creation, formats, compatibility, and privacy.
+- /about: Project mission, local-first WASM architecture, and editorial commitments.
+- /contact: Support, privacy requests, and copyright/DMCA takedown inquiries.
 
 ## Technical Truth & Boundaries
-- Private user media stays completely inside the user's browser; there is no public UGC gallery or server upload requirement.
-- Pure websites cannot implement an Android ContentProvider or write iOS custom pasteboard UTI `net.whatsapp.third-party.sticker-pack`, so browser-only delivery uses Web Share API file transfer + manual export.
+- Private user media stays completely inside the user's browser; there is no public UGC gallery or mandatory server upload.
+- Independent tool — not affiliated with, endorsed by, or sponsored by WhatsApp LLC or Meta Platforms, Inc.
+- Pure websites cannot implement an Android ContentProvider or write iOS custom pasteboard UTI `net.whatsapp.third-party.sticker-pack`, so browser-only delivery uses OS Web Share API file transfer + local export bundles.

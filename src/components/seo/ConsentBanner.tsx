@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Cookie, ShieldCheck } from "lucide-react";
+import { Cookie, ShieldCheck, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 type ConsentState = {
   ad_storage: "granted" | "denied";
@@ -31,6 +32,7 @@ function pushConsentUpdate(consent: ConsentState) {
 }
 
 export function ConsentBanner() {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -80,25 +82,32 @@ export function ConsentBanner() {
   return (
     <aside
       role="dialog"
-      aria-label="Cookie and privacy preferences"
+      aria-label={t.consentTitle}
       className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-3xl rounded-2xl border-[2.5px] border-[#17172D] bg-[#FFF9EC] p-4 shadow-[6px_6px_0px_#17172D] sm:p-5"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <button
+        type="button"
+        onClick={() => saveChoice(false)}
+        aria-label={t.consentEssential}
+        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-lg border border-[#17172D]/30 bg-white text-[#17172D] hover:bg-[#FFD43B]"
+      >
+        <X className="h-4 w-4" />
+      </button>
+
+      <div className="flex flex-col gap-4 pr-8 sm:flex-row sm:items-center sm:justify-between sm:pr-6">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 font-[var(--font-display)] text-base font-extrabold text-[#17172D]">
             <Cookie className="h-5 w-5 text-[#3155E8]" />
-            Privacy & Cookie Preferences
+            {t.consentTitle}
           </div>
           <p className="text-xs leading-relaxed text-[#17172D]/85 sm:text-sm">
-            Your sticker media is processed locally in your browser. We use
-            essential storage and Google Consent Mode v2 for optional analytics
-            and advertising. Read our{" "}
+            {t.consentDesc}{" "}
             <Link href="/cookie-policy" className="font-bold underline">
-              Cookie Policy
+              {t.footerCookies}
             </Link>{" "}
-            and{" "}
+            •{" "}
             <Link href="/privacy-policy" className="font-bold underline">
-              Privacy Policy
+              {t.footerPrivacy}
             </Link>
             .
           </p>
@@ -110,7 +119,7 @@ export function ConsentBanner() {
             onClick={() => saveChoice(false)}
             className="neo-btn rounded-xl bg-white px-4 py-2 text-xs text-[#17172D] sm:text-sm"
           >
-            Essential Only
+            {t.consentEssential}
           </button>
           <button
             type="button"
@@ -118,7 +127,7 @@ export function ConsentBanner() {
             className="neo-btn inline-flex items-center gap-1.5 rounded-xl bg-[#A8E6C2] px-4 py-2 text-xs text-[#17172D] sm:text-sm"
           >
             <ShieldCheck className="h-4 w-4" />
-            Accept All
+            {t.consentAcceptAll}
           </button>
         </div>
       </div>

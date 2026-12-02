@@ -313,8 +313,9 @@ export function ChannelPublishModal({
               />
               <span>
                 I consent to publish this sticker publicly in the WhatsApp
-                Channel and confirm it contains no NSFW, copyrighted, or spam
-                material.
+                Channel and confirm it is family-friendly, contains no
+                copyrighted third-party material, and follows community safety
+                guidelines.
               </span>
             </label>
 

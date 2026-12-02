@@ -4,11 +4,11 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   Download,
   ExternalLink,
-  FlaskConical,
   Loader2,
   Package,
   Radio,
@@ -75,6 +75,7 @@ export function ExportDeliveryStep({
   const [caps, setCaps] = useState<DeviceCapabilityReport | null>(null);
   const [showSendDrawer, setShowSendDrawer] = useState(false);
   const [showChannelModal, setShowChannelModal] = useState(false);
+  const [channelWorkerOnline, setChannelWorkerOnline] = useState(false);
   const [showExtraFiles, setShowExtraFiles] = useState(false);
   const [shareLog, setShareLog] = useState<ShareExperimentResult | null>(null);
 
@@ -84,6 +85,27 @@ export function ExportDeliveryStep({
     });
     return () => window.cancelAnimationFrame(raf);
   }, []);
+
+  useEffect(() => {
+    if (!bundle) return;
+    let active = true;
+    void (async () => {
+      try {
+        const res = await fetch("/api/channel/status", { cache: "no-store" });
+        const json = (await res.json().catch(() => ({}))) as {
+          workerOnline?: boolean;
+        };
+        if (active) {
+          setChannelWorkerOnline(Boolean(json.workerOnline));
+        }
+      } catch {
+        if (active) setChannelWorkerOnline(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [bundle]);
 
   const validationErrors = validateExportInputs(visual, audio, settings);
 
@@ -312,11 +334,11 @@ export function ExportDeliveryStep({
               )}
 
               <Link
-                href="/native-handoff-test"
+                href="/blog/android-ios-whatsapp-native-sticker-handoff-explained"
                 className="inline-flex items-center gap-1 text-xs font-extrabold text-[#3155E8] underline"
               >
-                <FlaskConical className="h-3.5 w-3.5" />
-                Why can&apos;t browsers auto-import stickers? (POC Lab)
+                <BookOpen className="h-3.5 w-3.5" />
+                Why can&apos;t browsers auto-import stickers? Read Android &amp; iOS Guide
               </Link>
             </div>
           )}
@@ -352,14 +374,16 @@ export function ExportDeliveryStep({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowChannelModal(true)}
-            className="neo-btn flex w-full items-center justify-center gap-2 rounded-xl bg-[#FFD43B] px-4 py-2.5 text-xs text-[#17172D]"
-          >
-            <Radio className="h-4 w-4 text-[#075E54]" />
-            Post to WhatsApp Channel & Forward
-          </button>
+          {channelWorkerOnline && (
+            <button
+              type="button"
+              onClick={() => setShowChannelModal(true)}
+              className="neo-btn flex w-full items-center justify-center gap-2 rounded-xl bg-[#FFD43B] px-4 py-2.5 text-xs text-[#17172D]"
+            >
+              <Radio className="h-4 w-4 text-[#075E54]" />
+              Post to WhatsApp Channel & Forward
+            </button>
+          )}
 
           {/* Collapsible Extra Files & Technical Details */}
           <div className="rounded-2xl border-2 border-dashed border-[#17172D]/35 bg-[#FFF9EC]/70">

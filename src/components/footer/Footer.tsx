@@ -58,7 +58,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/native-handoff-test"
+                  href="/blog/android-ios-whatsapp-native-sticker-handoff-explained"
                   className="hover:text-[#FFD43B]"
                 >
                   {t.navPoc}
@@ -84,12 +84,12 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/about" className="hover:text-[#FFD43B]">
-                  About
+                  {t.footerAbout}
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-[#FFD43B]">
-                  Contact
+                  {t.footerContact}
                 </Link>
               </li>
             </ul>
@@ -102,22 +102,22 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-sm text-[#FFF9EC]/85">
               <li>
                 <Link href="/privacy-policy" className="hover:text-[#FFD43B]">
-                  Privacy Policy
+                  {t.footerPrivacy}
                 </Link>
               </li>
               <li>
                 <Link href="/terms" className="hover:text-[#FFD43B]">
-                  Terms of Service
+                  {t.footerTerms}
                 </Link>
               </li>
               <li>
                 <Link href="/disclaimer" className="hover:text-[#FFD43B]">
-                  Disclaimer
+                  {t.footerDisclaimerLink}
                 </Link>
               </li>
               <li>
                 <Link href="/cookie-policy" className="hover:text-[#FFD43B]">
-                  Cookie Policy
+                  {t.footerCookies}
                 </Link>
               </li>
               <li>
@@ -135,7 +135,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-[#FFF9EC]/70 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} whatsappsoundstickers.com —{" "}
+            © {new Date().getFullYear()} SoundStickers Studio (www.whatsappsoundstickers.com) —{" "}
             {t.footerDisclaimer}
           </p>
         </div>
