@@ -7,12 +7,15 @@ import {
   ArrowRight,
   Check,
   FileAudio,
+  Film,
   Mic,
   Music,
+  Pause,
   Play,
   Search,
   Square,
   Upload,
+  Volume2,
 } from "lucide-react";
 import { AudioInput, SoundCategory, SoundPreset } from "@/types/sticker";
 import {
@@ -29,6 +32,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 interface SoundStepProps {
   selectedAudio: AudioInput | null;
   selectedPresetId: string | null;
+  videoAudio?: AudioInput | null;
   onSelectAudio: (audio: AudioInput, presetId?: string | null) => void;
   onBackStep?: () => void;
   onNextStep?: () => void;
@@ -39,6 +43,7 @@ type SoundTab = "library" | "upload" | "record";
 export function SoundStep({
   selectedAudio,
   selectedPresetId,
+  videoAudio = null,
   onSelectAudio,
   onBackStep,
   onNextStep,
@@ -279,38 +284,122 @@ export function SoundStep({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-[var(--font-display)] text-base font-bold text-[#17172D]">
           {t.step2Title}
         </h3>
         {selectedAudio && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#17172D]/10 bg-[#A8E6C2]/55 px-2.5 py-0.5 text-xs font-bold text-[#17172D]">
-            <Check className="h-3.5 w-3.5 text-[#075E54]" />
-            {selectedAudio.name}
+          <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#17172D]/10 bg-[#A8E6C2]/55 px-2.5 py-0.5 text-xs font-bold text-[#17172D]">
+            <Check className="h-3.5 w-3.5 shrink-0 text-[#075E54]" />
+            <span className="truncate">{selectedAudio.name}</span>
           </span>
         )}
       </div>
+
+      {videoAudio && (
+        <div
+          className={`flex min-w-0 flex-wrap items-center justify-between gap-2.5 overflow-hidden rounded-2xl border p-3 sm:p-3.5 ${
+            selectedAudio?.source === "video"
+              ? "border-[#A8E6C2] bg-[#A8E6C2]/30"
+              : "border-[#17172D]/15 bg-[#FFF9EC]"
+          }`}
+        >
+          <div className="flex min-w-0 items-start gap-2.5">
+            <span
+              className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                selectedAudio?.source === "video"
+                  ? "bg-[#A8E6C2] text-[#075E54]"
+                  : "bg-[#FFD43B] text-[#17172D]"
+              }`}
+            >
+              {selectedAudio?.source === "video" ? (
+                <Volume2 className="h-4 w-4" />
+              ) : (
+                <Film className="h-4 w-4" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-extrabold text-[#17172D] sm:text-sm">
+                {selectedAudio?.source === "video"
+                  ? `Using original audio from your video (${videoAudio.durationSec.toFixed(1)}s)`
+                  : `Your uploaded video has built-in audio (${videoAudio.durationSec.toFixed(1)}s)`}
+              </p>
+              <p className="mt-0.5 text-[11px] font-medium text-[#17172D]/70">
+                {selectedAudio?.source === "video"
+                  ? "You can jump straight to Style & Build — or pick another sound below to replace it."
+                  : "Want your video's own sound back without re-uploading?"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (previewingId === videoAudio.id) {
+                  stopPreview();
+                  return;
+                }
+                stopPreview();
+                onSelectAudio(videoAudio, null);
+                const audio = new Audio(videoAudio.objectUrl);
+                previewAudioRef.current = audio;
+                setPreviewingId(videoAudio.id);
+                audio.onended = () => setPreviewingId(null);
+                void audio.play().catch(() => setPreviewingId(null));
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#17172D]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#17172D] transition-colors hover:bg-slate-50"
+            >
+              {previewingId === videoAudio.id ? (
+                <>
+                  <Pause className="h-3.5 w-3.5" />
+                  Stop
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  Preview
+                </>
+              )}
+            </button>
+
+            {selectedAudio?.source !== "video" && (
+              <button
+                type="button"
+                onClick={() => {
+                  stopPreview();
+                  onSelectAudio(videoAudio, null);
+                }}
+                className="inline-flex items-center gap-1 rounded-xl bg-[#17172D] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-slate-800"
+              >
+                Use Video Audio
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Segmented Source Tabs */}
       <div
         role="tablist"
         aria-label="Sound source tabs"
-        className="grid grid-cols-3 gap-1 rounded-xl border border-[#17172D]/10 bg-[#FFF9EC] p-1"
+        className="grid min-w-0 grid-cols-3 gap-1 rounded-xl border border-[#17172D]/10 bg-[#FFF9EC] p-1"
       >
         <button
           role="tab"
           type="button"
           aria-selected={tab === "library"}
           onClick={() => setTab("library")}
-          className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs transition-all sm:text-sm ${
+          className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs transition-all sm:gap-1.5 sm:px-3 sm:text-sm ${
             tab === "library"
               ? "bg-white font-semibold text-[#17172D] shadow-xs"
               : "font-medium text-slate-600 hover:text-[#17172D]"
           }`}
         >
-          <Music className="h-3.5 w-3.5" />
-          <span>Soundboard</span>
+          <Music className="h-3.5 w-3.5 shrink-0" />
+          <span className="sm:hidden">Sounds</span>
+          <span className="hidden truncate sm:inline">Soundboard</span>
         </button>
 
         <button
@@ -318,14 +407,14 @@ export function SoundStep({
           type="button"
           aria-selected={tab === "upload"}
           onClick={() => setTab("upload")}
-          className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs transition-all sm:text-sm ${
+          className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs transition-all sm:gap-1.5 sm:px-3 sm:text-sm ${
             tab === "upload"
               ? "bg-white font-semibold text-[#17172D] shadow-xs"
               : "font-medium text-slate-600 hover:text-[#17172D]"
           }`}
         >
-          <FileAudio className="h-3.5 w-3.5" />
-          <span>Upload</span>
+          <FileAudio className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Upload</span>
         </button>
 
         <button
@@ -333,14 +422,14 @@ export function SoundStep({
           type="button"
           aria-selected={tab === "record"}
           onClick={() => setTab("record")}
-          className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs transition-all sm:text-sm ${
+          className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs transition-all sm:gap-1.5 sm:px-3 sm:text-sm ${
             tab === "record"
               ? "bg-white font-semibold text-[#17172D] shadow-xs"
               : "font-medium text-slate-600 hover:text-[#17172D]"
           }`}
         >
-          <Mic className="h-3.5 w-3.5" />
-          <span>Record</span>
+          <Mic className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Record</span>
         </button>
       </div>
 

@@ -75,7 +75,7 @@ export interface VisualInput {
 export interface AudioInput {
   id: string;
   name: string;
-  source: "library" | "upload" | "recording";
+  source: "library" | "upload" | "recording" | "video";
   mimeType: string;
   file: File | Blob;
   objectUrl: string;

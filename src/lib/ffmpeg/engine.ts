@@ -23,6 +23,7 @@ import {
   WEBP_MAX_TARGET_BYTES,
   computeHybridSeek,
 } from "./sync-math";
+import { inferAudioFileExtension } from "@/lib/audio/audio-utils";
 
 let ffmpegInstance: FFmpeg | null = null;
 let loadPromise: Promise<FFmpeg> | null = null;
@@ -408,13 +409,8 @@ function getInputExtension(visual: VisualInput): string {
   return "mp4";
 }
 
-function getAudioExtension(audio: AudioInput): string {
-  const name = audio.name.toLowerCase();
-  if (name.endsWith(".wav") || audio.mimeType.includes("wav")) return "wav";
-  if (name.endsWith(".mp3") || audio.mimeType.includes("mpeg")) return "mp3";
-  if (name.endsWith(".ogg") || audio.mimeType.includes("ogg")) return "ogg";
-  if (name.endsWith(".m4a") || audio.mimeType.includes("mp4")) return "m4a";
-  return "webm";
+export function getAudioExtension(audio: AudioInput): string {
+  return inferAudioFileExtension(audio.name, audio.mimeType);
 }
 
 export function validateExportInputs(
@@ -424,7 +420,7 @@ export function validateExportInputs(
 ): string[] {
   const errors: string[] = [];
   if (!visual) errors.push("Please select an image, GIF, or video in Step 1.");
-  if (!audio) errors.push("Please select, upload, or record a sound in Step 2.");
+  if (!audio) errors.push("Please keep your video's audio or pick a sound in Step 2.");
 
   const duration = Number(
     (settings.audioEndSec - settings.audioStartSec).toFixed(2)

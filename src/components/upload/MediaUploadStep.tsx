@@ -8,16 +8,25 @@ import {
   ClipboardPaste,
   Film,
   Image as ImageIcon,
+  Loader2,
   Trash2,
   UploadCloud,
+  Volume2,
 } from "lucide-react";
-import { MediaKind, VisualInput } from "@/types/sticker";
+import { AudioInput, MediaKind, VisualInput } from "@/types/sticker";
+import { extractVideoAudioInput } from "@/lib/audio/effects";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface MediaUploadStepProps {
   visual: VisualInput | null;
-  onSelectVisual: (visual: VisualInput | null) => void;
+  onSelectVisual: (
+    visual: VisualInput | null,
+    extractedVideoAudio?: AudioInput | null
+  ) => void;
+  videoAudioDetected?: boolean;
+  audioReady?: boolean;
   onNextStep?: () => void;
+  onJumpToStyle?: () => void;
 }
 
 const ACCEPTED_TYPES =
@@ -124,21 +133,30 @@ async function inspectMediaFile(file: File): Promise<VisualInput> {
 export function MediaUploadStep({
   visual,
   onSelectVisual,
+  videoAudioDetected = false,
+  audioReady = false,
   onNextStep,
+  onJumpToStyle,
 }: MediaUploadStepProps) {
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFile = useCallback(
     async (file: File) => {
       setError(null);
+      setIsProcessing(true);
       try {
         const parsed = await inspectMediaFile(file);
-        onSelectVisual(parsed);
+        const extractedAudio =
+          parsed.kind === "video" ? await extractVideoAudioInput(file) : null;
+        onSelectVisual(parsed, extractedAudio);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Invalid media file.");
+      } finally {
+        setIsProcessing(false);
       }
     },
     [onSelectVisual]
@@ -165,12 +183,12 @@ export function MediaUploadStep({
   }, [handleFile]);
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-[var(--font-display)] text-base font-bold text-[#17172D]">
           {t.step1Title}
         </h3>
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#17172D]/10 bg-[#FFF9EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#17172D]/70">
+        <span className="hidden items-center gap-1 rounded-full border border-[#17172D]/10 bg-[#FFF9EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#17172D]/70 sm:inline-flex">
           <ClipboardPaste className="h-3 w-3 text-[#3155E8]" />
           Paste Ctrl+V / ⌘V
         </span>
@@ -220,16 +238,24 @@ export function MediaUploadStep({
 
           <button
             type="button"
+            disabled={isProcessing}
             onClick={() => fileInputRef.current?.click()}
-            className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#3155E8] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-[#3155E8]/25 transition-all hover:-translate-y-0.5 hover:bg-[#2240C4] sm:text-sm"
+            className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#3155E8] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-[#3155E8]/25 transition-all hover:-translate-y-0.5 hover:bg-[#2240C4] disabled:opacity-60 sm:text-sm"
           >
-            {t.browseBtn}
+            {isProcessing ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Reading media &amp; audio...
+              </>
+            ) : (
+              t.browseBtn
+            )}
           </button>
         </div>
       ) : (
-        <div className="space-y-3 rounded-2xl border border-[#A8E6C2] bg-[#A8E6C2]/20 p-4">
-          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3.5">
+        <div className="min-w-0 space-y-3 overflow-hidden rounded-2xl border border-[#A8E6C2] bg-[#A8E6C2]/20 p-3.5 sm:p-4">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
               <div className="studio-checkerboard relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 shadow-xs">
                 {visual.kind === "video" ? (
                   <video
@@ -250,7 +276,7 @@ export function MediaUploadStep({
                 )}
               </div>
 
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1 overflow-hidden">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                   <p className="truncate text-sm font-bold text-[#17172D]">
@@ -278,27 +304,50 @@ export function MediaUploadStep({
                     </span>
                   ) : null}
                 </div>
+                {visual.kind === "video" && (
+                  <p
+                    className={`mt-2 inline-flex items-center gap-1.5 text-xs font-semibold ${
+                      videoAudioDetected ? "text-[#075E54]" : "text-slate-500"
+                    }`}
+                  >
+                    <Volume2 className="h-3.5 w-3.5 shrink-0" />
+                    {videoAudioDetected
+                      ? "Video audio loaded automatically — no extra sound upload needed."
+                      : "No audio track detected in video — pick a sound in Step 2."}
+                  </p>
+                )}
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
-                onClick={() => onSelectVisual(null)}
+                onClick={() => onSelectVisual(null, null)}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Replace
               </button>
-              {onNextStep && (
+              {audioReady && onJumpToStyle ? (
                 <button
                   type="button"
-                  onClick={onNextStep}
+                  onClick={onJumpToStyle}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#17172D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
                 >
-                  Next: Sound
+                  Next: Style
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
+              ) : (
+                onNextStep && (
+                  <button
+                    type="button"
+                    onClick={onNextStep}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#17172D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+                  >
+                    Next: Sound
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )
               )}
             </div>
           </div>

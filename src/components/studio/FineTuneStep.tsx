@@ -60,10 +60,14 @@ export function FineTuneStep({
       safeStart + 0.4,
       Math.min(settings.audioEndSec, maxEnd)
     );
+    const roundedStart = Number(safeStart.toFixed(2));
     onChange({
       ...settings,
-      audioStartSec: Number(safeStart.toFixed(2)),
+      audioStartSec: roundedStart,
       audioEndSec: Number(nextEnd.toFixed(2)),
+      ...(visual?.kind === "video" && audio?.source === "video"
+        ? { videoStartSec: roundedStart, coverFrameSec: roundedStart }
+        : {}),
     });
   };
 
@@ -88,7 +92,7 @@ export function FineTuneStep({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-[var(--font-display)] text-base font-bold text-[#17172D]">
           {t.step3Title}
@@ -117,7 +121,7 @@ export function FineTuneStep({
               type="button"
               disabled={Boolean(visual && visual.kind !== "image")}
               onClick={() => onChange({ ...settings, motionPreset: m.id })}
-              className={`rounded-xl border px-2 py-2 text-xs transition-all disabled:opacity-45 ${
+              className={`min-w-0 truncate rounded-xl border px-1.5 py-2 text-[11px] transition-all disabled:opacity-45 sm:px-2 sm:text-xs ${
                 settings.motionPreset === m.id
                   ? "border-[#17172D]/40 bg-[#A8E6C2]/55 font-bold text-[#17172D]"
                   : "border-[#17172D]/10 bg-white font-medium text-[#17172D]/80 hover:border-[#3155E8]/45 hover:bg-[#FFF9EC]/50"

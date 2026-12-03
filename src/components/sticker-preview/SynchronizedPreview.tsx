@@ -184,8 +184,8 @@ export function SynchronizedPreview({
   };
 
   return (
-    <div className={embedded ? "space-y-3" : "studio-panel p-4 sm:p-5"}>
-      <div className="flex items-center justify-between gap-2">
+    <div className={embedded ? "min-w-0 space-y-3" : "studio-panel min-w-0 p-4 sm:p-5"}>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {!embedded && (
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#3155E8] text-xs font-semibold text-white">
@@ -203,7 +203,7 @@ export function SynchronizedPreview({
 
       {/* 512x512 Square Canvas Preview */}
       <div
-        className={`relative mx-auto aspect-square w-full max-w-[260px] overflow-hidden rounded-2xl border border-white shadow-md shadow-slate-900/8 ring-1 ring-slate-200/80 sm:max-w-[280px] ${getBgClass(
+        className={`relative mx-auto aspect-square w-full max-w-[240px] overflow-hidden rounded-2xl border border-white shadow-md shadow-slate-900/8 ring-1 ring-slate-200/80 sm:max-w-[280px] ${getBgClass(
           settings.background
         )}`}
       >
@@ -355,7 +355,7 @@ export function SynchronizedPreview({
               step={0.05}
               value={previewVolume}
               onChange={(e) => setPreviewVolume(Number(e.target.value))}
-              className="w-16 accent-[#3155E8]"
+              className="w-14 accent-[#3155E8] sm:w-16"
             />
           </div>
         </div>

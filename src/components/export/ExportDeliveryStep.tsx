@@ -204,8 +204,8 @@ export function ExportDeliveryStep({
     <div
       className={
         embedded
-          ? "space-y-3"
-          : "studio-panel space-y-3.5 p-4 sm:p-5"
+          ? "min-w-0 space-y-3"
+          : "studio-panel min-w-0 space-y-3.5 p-4 sm:p-5"
       }
     >
       {(!embedded || bundle) && (
@@ -368,10 +368,10 @@ export function ExportDeliveryStep({
               onClick={() =>
                 downloadBlob(bundle.stickerMp4, "whatsapp-sound-sticker.mp4")
               }
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+              className="flex min-w-0 items-center justify-between rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 sm:px-3"
             >
               <span className="truncate">Video (MP4)</span>
-              <span className="ml-1 flex items-center gap-1 text-[10px] font-medium text-slate-500">
+              <span className="ml-1 flex shrink-0 items-center gap-1 text-[10px] font-medium text-slate-500">
                 {formatKb(bundle.stickerMp4.size)}
                 <Download className="h-3.5 w-3.5 text-slate-600" />
               </span>
@@ -382,10 +382,10 @@ export function ExportDeliveryStep({
               onClick={() =>
                 downloadBlob(bundle.stickerWebp, "whatsapp-sticker.webp")
               }
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+              className="flex min-w-0 items-center justify-between rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 sm:px-3"
             >
               <span className="truncate">Sticker (WebP)</span>
-              <span className="ml-1 flex items-center gap-1 text-[10px] font-medium text-slate-500">
+              <span className="ml-1 flex shrink-0 items-center gap-1 text-[10px] font-medium text-slate-500">
                 {formatKb(bundle.stickerWebp.size)}
                 <Download className="h-3.5 w-3.5 text-slate-600" />
               </span>

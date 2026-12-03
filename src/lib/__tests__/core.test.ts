@@ -32,6 +32,10 @@ import {
 import { getDictionary } from "../i18n/dictionaries.ts";
 import { BLOG_ARTICLES, FAQ_ITEMS } from "../seo/content-data.ts";
 import { SITE_CONFIG } from "../seo/site-config.ts";
+import {
+  hasAudibleChannelSamples,
+  inferAudioFileExtension,
+} from "../audio/audio-utils.ts";
 
 test("WebP EXIF 0x5741 injector & verifier handles RIFF/VP8X, odd padding, deduplication, and sound-sha256", async () => {
   // Minimal valid 512x512 VP8L WebP (odd payload length 13 bytes -> tests padding!)
@@ -338,4 +342,24 @@ test("Site config, guides library, and FAQ meet canonical & editorial quality ch
       false
     );
   }
+});
+
+test("Video audio detection distinguishes audible waveforms from silent tracks and resolves container extensions", () => {
+  const silent = new Float32Array(2048);
+  assert.equal(hasAudibleChannelSamples([silent]), false);
+  assert.equal(hasAudibleChannelSamples([]), false);
+
+  const audible = new Float32Array(2048);
+  audible[1500] = 0.08;
+  assert.equal(hasAudibleChannelSamples([silent, audible]), true);
+
+  const tailPeak = new Float32Array(12000);
+  tailPeak[tailPeak.length - 1] = -0.05;
+  assert.equal(hasAudibleChannelSamples([tailPeak]), true);
+
+  assert.equal(inferAudioFileExtension("clip-audio.wav", "audio/wav"), "wav");
+  assert.equal(inferAudioFileExtension("funny.MP4", "video/mp4"), "mp4");
+  assert.equal(inferAudioFileExtension("iphone.mov", "video/quicktime"), "mov");
+  assert.equal(inferAudioFileExtension("voice.m4a", "audio/mp4"), "m4a");
+  assert.equal(inferAudioFileExtension("recording.ogg", "audio/ogg"), "ogg");
 });

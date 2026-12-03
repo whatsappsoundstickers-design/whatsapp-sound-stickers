@@ -71,17 +71,17 @@ export function HeroSection() {
         />
       </svg>
 
-      <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-6">
+      <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-6">
         {/* Left playful hero */}
-        <div className="lg:col-span-7">
-          <div className="sketch-badge -rotate-1 bg-[#FFF9EC] px-3.5 py-1.5 text-xs font-extrabold text-[#17172D]">
-            <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#F45C9A] text-white">
+        <div className="min-w-0 lg:col-span-7">
+          <div className="sketch-badge max-w-full rotate-0 bg-[#FFF9EC] px-3 py-1.5 text-[11px] font-extrabold text-[#17172D] sm:-rotate-1 sm:px-3.5 sm:text-xs">
+            <span className="mr-2 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F45C9A] text-white">
               <Volume2 className="h-3 w-3" />
             </span>
-            {t.heroBadge}
+            <span className="truncate sm:whitespace-normal">{t.heroBadge}</span>
           </div>
 
-          <h1 className="hero-text-shadow mt-5 font-[var(--font-display)] text-4xl font-extrabold uppercase leading-[0.98] tracking-tight text-white sm:text-6xl">
+          <h1 className="hero-text-shadow mt-5 font-[var(--font-display)] text-[2rem] font-extrabold uppercase leading-[1.03] tracking-tight text-white sm:text-6xl sm:leading-[0.98]">
             {t.heroTitlePre}
             <span className="relative inline-block text-[#FFD43B]">
               {t.heroTitleHighlight}
@@ -104,22 +104,22 @@ export function HeroSection() {
             {t.heroTitlePost}
           </h1>
 
-          <p className="mt-4 max-w-xl text-base font-medium leading-relaxed text-[#FFF9EC]/95 sm:text-lg">
+          <p className="mt-4 max-w-xl text-sm font-medium leading-relaxed text-[#FFF9EC]/95 sm:text-lg">
             {t.heroSubtitle}
           </p>
 
           {/* Big joyful CTAs */}
-          <div className="mt-6 flex flex-wrap items-center gap-3.5">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
             <Link
               href="#studio"
-              className="neo-btn inline-flex items-center gap-2 rounded-2xl bg-[#FFD43B] px-6 py-3.5 text-base text-[#17172D] sm:text-lg"
+              className="neo-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FFD43B] px-5 py-3 text-base text-[#17172D] sm:px-6 sm:py-3.5 sm:text-lg"
             >
               <Sparkles className="h-5 w-5" />
               {t.heroPrimaryCta}
             </Link>
             <Link
               href="#sounds"
-              className="neo-btn inline-flex items-center gap-2 rounded-2xl bg-[#FFF9EC] px-5 py-3.5 text-base text-[#17172D]"
+              className="neo-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FFF9EC] px-5 py-3 text-base text-[#17172D] sm:py-3.5"
             >
               <Headphones className="h-5 w-5 text-[#F45C9A]" />
               {t.heroSecondaryCta}
@@ -160,7 +160,7 @@ export function HeroSection() {
         </div>
 
         {/* Right visual: Sketchy floating sticker + WhatsApp phone mockup */}
-        <div className="relative mx-auto flex w-full max-w-md items-center justify-center lg:col-span-5 lg:max-w-none">
+        <div className="relative mx-auto flex w-full max-w-[290px] min-w-0 items-center justify-center sm:max-w-md lg:col-span-5 lg:max-w-none">
           {/* Floating Sticker Doodle Card */}
           <div className="animate-float-sticker neo-card-sm absolute -left-2 bottom-8 z-20 hidden w-44 bg-[#FFF9EC] p-2.5 text-[#17172D] sm:block lg:-left-6">
             <div className="mb-1.5 flex items-center justify-between">
@@ -210,7 +210,7 @@ export function HeroSection() {
           </div>
 
           {/* WhatsApp Phone Mockup */}
-          <div className="w-[285px] rotate-1 rounded-[2.2rem] border-[4px] border-[#17172D] bg-[#17172D] p-2.5 shadow-[8px_8px_0px_#17172D] sm:w-[300px]">
+          <div className="w-full max-w-[285px] rotate-0 rounded-[2.2rem] border-[4px] border-[#17172D] bg-[#17172D] p-2.5 shadow-[6px_6px_0px_#17172D] sm:w-[300px] sm:max-w-none sm:rotate-1 sm:shadow-[8px_8px_0px_#17172D]">
             <div className="overflow-hidden rounded-[1.65rem] border-2 border-[#17172D] bg-[#EFEAE2]">
               <div className="flex items-center justify-between bg-[#075E54] px-4 py-2.5 text-white">
                 <div className="flex items-center gap-2.5">

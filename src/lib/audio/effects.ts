@@ -1,5 +1,6 @@
-import { VoiceEffect } from "@/types/sticker";
+import { AudioInput, VoiceEffect } from "@/types/sticker";
 import { audioBufferToWavBlob, extractPeaksFromBuffer } from "./synth-engine";
+import { hasAudibleChannelSamples } from "./audio-utils";
 
 export interface CodecSupportReport {
   webAudio: boolean;
@@ -181,4 +182,58 @@ export function buildFfmpegAudioFilter(params: {
   }
 
   return filters.join(",");
+}
+
+/**
+ * Extracts and validates an uploaded video file's built-in audio track locally
+ * in browser memory. Returns null cleanly for muted/silent videos or codecs
+ * without audible tracks so Studio never crashes on silent clips.
+ */
+export async function extractVideoAudioInput(
+  videoFile: File
+): Promise<AudioInput | null> {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const { buffer, durationSec, peaks } = await decodeAudioBlob(videoFile);
+    if (buffer.numberOfChannels < 1 || durationSec < 0.4) {
+      return null;
+    }
+
+    const channels: Float32Array[] = [];
+    for (let c = 0; c < Math.min(2, buffer.numberOfChannels); c++) {
+      channels.push(buffer.getChannelData(c));
+    }
+    if (!hasAudibleChannelSamples(channels)) {
+      return null;
+    }
+
+    const baseName =
+      videoFile.name.replace(/\.[^/.]+$/, "").trim() || "video";
+
+    // Convert short-to-medium clips (<= 60s) to standalone PCM WAV so playback and
+    // FFmpeg export don't re-parse large MP4 containers in memory.
+    let audioFile: File = videoFile;
+    let mimeType = videoFile.type || "video/mp4";
+    if (durationSec <= 60) {
+      const wavBlob = audioBufferToWavBlob(buffer);
+      audioFile = new File([wavBlob], `${baseName}-audio.wav`, {
+        type: "audio/wav",
+      });
+      mimeType = "audio/wav";
+    }
+
+    return {
+      id: `vid-aud-${Date.now()}`,
+      name: `Video Audio (${baseName})`,
+      source: "video",
+      mimeType,
+      file: audioFile,
+      objectUrl: URL.createObjectURL(audioFile),
+      durationSec,
+      peaks,
+    };
+  } catch {
+    return null;
+  }
 }

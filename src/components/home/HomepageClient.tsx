@@ -78,8 +78,8 @@ export function HomepageClient() {
             {EXAMPLE_STICKERS.map((ex, idx) => (
               <div
                 key={ex.title}
-                className={`sketch-card flex flex-col items-center p-5 text-center transition-transform hover:-translate-y-1 ${
-                  idx % 2 === 0 ? "-rotate-1" : "rotate-1"
+                className={`sketch-card min-w-0 flex flex-col items-center p-5 text-center transition-transform hover:-translate-y-1 ${
+                  idx % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"
                 } ${ex.bg}`}
               >
                 <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-[#17172D] bg-white text-5xl shadow-[3px_3px_0px_#17172D]">
@@ -115,7 +115,7 @@ export function HomepageClient() {
 
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {t.howSteps.map((step, i) => (
-              <div key={step.title} className="neo-card bg-[#FFF9EC] p-6">
+              <div key={step.title} className="neo-card min-w-0 bg-[#FFF9EC] p-5 sm:p-6">
                 <span
                   className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#17172D] font-[var(--font-display)] text-lg font-extrabold shadow-[2px_2px_0px_#17172D] ${
                     STEP_STYLES[i % STEP_STYLES.length]
@@ -205,7 +205,7 @@ export function HomepageClient() {
           </div>
 
           <div className="mt-7 grid gap-5 md:grid-cols-3">
-            <div className="neo-card bg-[#FFF9EC] p-5">
+            <div className="neo-card min-w-0 bg-[#FFF9EC] p-5">
               <h3 className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
                 1. Visual Inputs (Up to 60 MB)
               </h3>
@@ -294,7 +294,7 @@ export function HomepageClient() {
             {BLOG_ARTICLES.slice(0, 4).map((article) => (
               <article
                 key={article.slug}
-                className="neo-card flex flex-col justify-between bg-white p-4"
+                className="neo-card min-w-0 flex flex-col justify-between bg-white p-4"
               >
                 <div>
                   <div className="flex items-center justify-between text-[11px] font-extrabold text-[#3155E8]">
