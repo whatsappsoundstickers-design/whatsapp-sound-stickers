@@ -13,10 +13,12 @@ import { ConsentBanner } from "@/components/seo/ConsentBanner";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { SITE_CONFIG } from "@/lib/seo/site-config";
 
-const RAW_ADSENSE_ID = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "").trim();
+const RAW_ADSENSE_ID = (
+  process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "ca-pub-9869163325207916"
+).trim();
 const VALID_ADSENSE_CLIENT_ID = /^ca-pub-\d{10,20}$/.test(RAW_ADSENSE_ID)
   ? RAW_ADSENSE_ID
-  : null;
+  : "ca-pub-9869163325207916";
 
 const SYNC_LOCALE_ATTR_SCRIPT = `
 try {
