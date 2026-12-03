@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HomepageClient } from "@/components/home/HomepageClient";
-import { FAQ_ITEMS } from "@/lib/seo/content-data";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { SITE_CONFIG } from "@/lib/seo/site-config";
 import { buildHomeAlternates } from "@/lib/seo/hreflang";
 
@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
+  const enDict = getDictionary("en");
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -72,7 +73,7 @@ export default function HomePage() {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: FAQ_ITEMS.slice(0, 6).map((item) => ({
+      mainEntity: enDict.faqItems.map((item) => ({
         "@type": "Question",
         name: item.question,
         acceptedAnswer: {

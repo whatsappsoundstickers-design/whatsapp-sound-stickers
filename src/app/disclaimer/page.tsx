@@ -99,14 +99,31 @@ export default function DisclaimerPage() {
       </p>
 
       <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-        5. Advertising Disclosure
+        5. Optional Public Channel Forwarding &amp; No Guarantee of Delivery
+      </h2>
+      <p>
+        If an optional public WhatsApp Channel forward button is enabled and you
+        explicitly check the consent prompt to submit an original creation,
+        delivery to a third-party messaging channel depends on external app
+        uptime, server-side rate limits, and automated safety screening. Because
+        public Channels are visible broadly, creators remain solely responsible
+        for ensuring every submitted sound and graphic respects copyright and
+        community guidelines, and we make no guarantee that optional forwarding
+        remains uninterrupted or that all receiving app versions render audio
+        stickers identically.
+      </p>
+
+      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+        6. Advertising &amp; External Site Disclosure
       </h2>
       <p>
         To keep core browser-based sticker tools accessible free of charge
-        without account walls or usage subscriptions, {SITE_CONFIG.domain} may
-        display clearly separated third-party advertisements (such as Google
-        AdSense). Ad placements do not constitute personal endorsement of third-party
-        advertisers, products, or external websites. Review our{" "}
+        without account walls, login requirements, or usage subscriptions,{" "}
+        {SITE_CONFIG.domain} may display clearly separated third-party
+        advertisements (such as Google AdSense). Ad placements do not constitute
+        personal endorsement of third-party advertisers, products, or external
+        websites, and visitors are encouraged to review third-party policies
+        before submitting personal details externally. Review our{" "}
         <Link
           href="/privacy-policy"
           className="font-bold text-[#3155E8] underline"
@@ -120,7 +137,7 @@ export default function DisclaimerPage() {
         >
           Cookie Policy
         </Link>{" "}
-        for full cookie controls and opt-out tools.
+        for full cookie controls, Consent Mode v2 settings, and opt-out tools.
       </p>
     </EditorialPage>
   );

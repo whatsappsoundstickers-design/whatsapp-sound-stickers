@@ -8,7 +8,7 @@ import { BlogFilterGrid } from "@/components/blog/BlogFilterGrid";
 export const metadata: Metadata = {
   title: "Guides, Tutorials & Audio Sticker Knowledge Base",
   description:
-    "In-depth tutorials, format references, adaptive WebP compression notes, browser troubleshooting, and Android/iOS compatibility guides for WhatsApp sound stickers.",
+    "Step-by-step tutorials, codec guides, adaptive WebP compression tips, and Android/iOS troubleshooting for browser WhatsApp sound stickers.",
   alternates: { canonical: "/blog" },
 };
 

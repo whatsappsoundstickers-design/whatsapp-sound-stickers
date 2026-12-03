@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -309,32 +311,62 @@ test("Site config, guides library, and FAQ meet canonical & editorial quality ch
   assert.equal(SITE_CONFIG.email, "whatsappsoundstickers@gmail.com");
 
   const forbiddenEditorial =
-    /\b(?:youtube|youtu\.be|tiktok|instagram|y2mate|yt-dlp|nsfw|porn|casino|pirat(?:e|ed|ing|cy)|offline)\b/i;
+    /\b(?:youtube|youtu\.be|tiktok|instagram|y2mate|yt-dlp|nsfw|porn|casino|pirat(?:e|ed|ing|cy)|offline|modded)\b/i;
+  const staleUiLabels =
+    /\b(?:Step\s+[1-5]|More\s+Tweaks|ready-made\s+sample|four\s+built-in\s+sample\s+cards|Huh\?\!\s*Cat|Comedy\s+Drum|Bruh\s+Moment|GG\s+Level\s+Up)\b/i;
 
-  assert.ok(BLOG_ARTICLES.length >= 9);
+  assert.equal(BLOG_ARTICLES.length, 20);
   for (const post of BLOG_ARTICLES) {
     assert.ok(post.slug.length > 5);
+    assert.ok(post.metaTitle && post.metaTitle.length <= 65, `${post.slug} metaTitle too long`);
+    assert.ok(
+      post.metaDescription && post.metaDescription.length <= 158,
+      `${post.slug} metaDescription too long (${post.metaDescription?.length})`
+    );
+    assert.ok(post.image, `Missing SVG image path for ${post.slug}`);
+    assert.ok(
+      fs.existsSync(path.join(process.cwd(), "public", post.image.replace(/^\/+/, ""))),
+      `Missing public image file for ${post.slug}: ${post.image}`
+    );
     assert.ok(post.keyTakeaways.length >= 3);
-    assert.ok(post.sections.length >= 2);
+    assert.ok(post.sections.length >= 3);
     const bodyText = [
       post.title,
       post.description,
+      ...(post.intro || []),
       ...post.keyTakeaways,
       ...post.sections.flatMap((s) => [
         s.heading,
         ...s.paragraphs,
         ...(s.bullets || []),
+        ...(s.numberedSteps || []),
+        ...(s.table ? [s.table.caption, ...s.table.headers, ...s.table.rows.flat()] : []),
+        ...(s.tip ? [s.tip.title, s.tip.body] : []),
+        ...(s.subsections || []).flatMap((sub) => [
+          sub.h3,
+          ...sub.paragraphs,
+          ...(sub.bullets || []),
+          ...(sub.numberedSteps || []),
+          ...(sub.h4Blocks || []).flatMap((b) => [b.h4, b.body]),
+        ]),
       ]),
+      ...(post.faqs || []).flatMap((f) => [f.q, f.a]),
+      ...(post.conclusion || []),
     ].join(" ");
     const wordCount = bodyText.trim().split(/\s+/).length;
     assert.ok(
-      wordCount >= 420,
-      `Expected >= 420 words in ${post.slug}, got ${wordCount}`
+      wordCount >= 750,
+      `Expected >= 750 words in ${post.slug}, got ${wordCount}`
     );
     assert.equal(
       forbiddenEditorial.test(bodyText),
       false,
       `Unexpected policy keyword in ${post.slug}`
+    );
+    assert.equal(
+      staleUiLabels.test(bodyText),
+      false,
+      `Stale UI label found in ${post.slug}`
     );
   }
 
@@ -342,8 +374,51 @@ test("Site config, guides library, and FAQ meet canonical & editorial quality ch
   for (const faq of FAQ_ITEMS) {
     assert.ok(!/Community Gallery/i.test(faq.answer));
     assert.equal(
+      staleUiLabels.test(`${faq.question} ${faq.answer}`),
+      false,
+      `Stale UI label in FAQ_ITEMS: ${faq.question}`
+    );
+    assert.equal(
       forbiddenEditorial.test(`${faq.question} ${faq.answer}`),
       false
+    );
+  }
+
+  for (const code of SUPPORTED_LOCALES) {
+    const dict = getDictionary(code);
+    for (const faq of dict.faqItems) {
+      assert.equal(
+        /\bStep\s+[1-3]\b|Paso\s+1|Passo\s+1|الخطوة\s+1|படி\s+1|පියවර\s+1|स्टेप\s+1/i.test(
+          faq.answer
+        ),
+        false,
+        `Stale wizard step label in ${code} faqItems`
+      );
+    }
+  }
+
+  const layoutSrc = fs.readFileSync(
+    path.join(process.cwd(), "src/app/layout.tsx"),
+    "utf8"
+  );
+  const consentIdx = layoutSrc.indexOf("gtag('consent', 'default'");
+  const gtmUrlIdx = layoutSrc.indexOf("https://www.googletagmanager.com/gtm.js?id=GTM-WC26L69Q");
+  assert.ok(consentIdx !== -1 && gtmUrlIdx !== -1 && consentIdx < gtmUrlIdx);
+  assert.equal(/<script[^>]+src="https:\/\/www\.googletagmanager\.com\/gtm\.js/.test(layoutSrc), false);
+
+  const homePageSrc = fs.readFileSync(
+    path.join(process.cwd(), "src/app/page.tsx"),
+    "utf8"
+  );
+  assert.ok(homePageSrc.includes("enDict.faqItems.map"));
+  assert.equal(homePageSrc.includes("FAQ_ITEMS.slice"), false);
+
+  for (const apiPath of ["src/app/api/contact/route.ts", "src/app/api/channel/publish/route.ts"]) {
+    const apiSrc = fs.readFileSync(path.join(process.cwd(), apiPath), "utf8");
+    assert.equal(
+      apiSrc.includes("verifyTurnstileToken"),
+      false,
+      `Remove unrendered Turnstile verification from ${apiPath}`
     );
   }
 });

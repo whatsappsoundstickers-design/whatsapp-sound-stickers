@@ -16,7 +16,7 @@ export default function CookiePolicyPage() {
     <EditorialPage
       badge="Cookies & Storage"
       title="Cookie Policy"
-      subtitle={`Last updated: December 2, 2026 • Transparent guide to cookies and browser storage on ${SITE_CONFIG.domain}.`}
+      subtitle={`Last updated: December 4, 2026 • Transparent guide to cookies and browser storage on ${SITE_CONFIG.domain}.`}
     >
       <p>
         This Cookie Policy explains what cookies, browser{" "}
@@ -82,9 +82,10 @@ export default function CookiePolicyPage() {
                 Tag Management &amp; Analytics (Consent-Gated)
               </td>
               <td className="px-4 py-2.5">
-                Loads inside the document header after Consent Mode v2 defaults
-                to coordinate consented site analytics and measurement tags
-                without accessing your browser media files.
+                Loads dynamically inside the document header only after{" "}
+                <code>gtag(&apos;consent&apos;, &apos;default&apos;, ...)</code>{" "}
+                executes synchronously so measurement respects your regional
+                consent choices without accessing browser media files.
               </td>
             </tr>
             <tr>
@@ -102,13 +103,16 @@ export default function CookiePolicyPage() {
             </tr>
             <tr>
               <td className="px-4 py-2.5 font-semibold">
-                Cloudflare Turnstile
+                Upstash Redis Abuse Counters
               </td>
-              <td className="px-4 py-2.5 font-semibold">Security (Optional)</td>
+              <td className="px-4 py-2.5 font-semibold">
+                Security (Server-Side Rate Limit)
+              </td>
               <td className="px-4 py-2.5">
-                Where active on optional submission endpoints, distinguishes real
-                human visitors from automated spam scripts without selling
-                advertising profiles.
+                Transient 1-hour server IP rate-limit counters applied only when
+                submitting <code>/api/contact</code> or optional{" "}
+                <code>/api/channel/publish</code> requests—zero browser tracking
+                cookies are stored on your device.
               </td>
             </tr>
           </tbody>
@@ -119,20 +123,34 @@ export default function CookiePolicyPage() {
         2. Google Consent Mode v2 &amp; EEA / UK / Swiss Visitors
       </h2>
       <p>
-        Before optional advertising or analytics scripts execute on any page,
-        our document header initializes Google Consent Mode v2 with{" "}
-        <code>ad_storage</code>, <code>ad_user_data</code>,{" "}
+        Before optional advertising or analytics tags execute on any page, our
+        inline header bootstrap initializes Google Consent Mode v2 synchronously
+        with <code>ad_storage</code>, <code>ad_user_data</code>,{" "}
         <code>ad_personalization</code>, and <code>analytics_storage</code>{" "}
         defaulting to <code>denied</code> (including region-scoped defaults for
-        EEA, UK, and Swiss visitors). Selecting &ldquo;Essential Only&rdquo;
-        keeps those flags denied; selecting &ldquo;Accept All&rdquo; grants
-        consent signals in <code>wss_consent_v2</code>. When AdSense serves ads
-        in the EEA, UK, or Switzerland, a Google-certified IAB TCF Consent
-        Management Platform handles regulatory partner disclosures.
+        EEA, UK, and Swiss visitors) prior to requesting{" "}
+        <code>GTM-WC26L69Q</code>. Selecting &ldquo;Essential Only&rdquo; keeps
+        those flags denied; selecting &ldquo;Accept All&rdquo; updates signals in{" "}
+        <code>wss_consent_v2</code>. When AdSense serves ads in the EEA, UK, or
+        Switzerland, a Google-certified IAB TCF Consent Management Platform
+        handles regulatory partner disclosures.
       </p>
 
       <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-        3. Manage Preferences or Opt Out Anytime
+        3. What Browser Local Storage Never Stores
+      </h2>
+      <p>
+        Because we require zero account logins and never sync cloud libraries,
+        we do not write personal phone numbers, WhatsApp QR session tokens,
+        chat histories, cropped photos, or microphone voice recordings into HTTP
+        cookies, <code>localStorage</code>, or <code>IndexedDB</code>. Exported
+        MP4, WebP, Opus OGG, MP3, and cover JPG files remain temporarily in
+        local browser JavaScript memory URLs strictly for preview and manual
+        downloading until you close, reload, or navigate away from the tab.
+      </p>
+
+      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+        4. Manage Preferences or Opt Out Anytime
       </h2>
       <p>
         You stay in full control of browser storage and personalized ad

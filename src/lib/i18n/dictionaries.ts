@@ -31,13 +31,11 @@ export interface UiDictionary {
   dropTitle: string;
   dropSubtitle: string;
   browseBtn: string;
-  samplesHint: string;
   step2Title: string;
   step3Title: string;
   motionLabel: string;
   voiceLabel: string;
   lengthLabel: string;
-  moreTweaks: string;
   step4Title: string;
   playBtn: string;
   pauseBtn: string;
@@ -92,7 +90,7 @@ export interface UiDictionary {
 const EN_DICT: UiDictionary = {
   metaTitle: "WhatsApp Sound Stickers | Make Your Stickers Speak.",
   metaDescription:
-    "Create WhatsApp sound stickers from images, GIFs, and videos directly in your browser. Add funny sound effects or record your voice, trim up to 10 seconds, and export WhatsApp-ready files with zero signup.",
+    "Create WhatsApp sound stickers from photos, GIFs, and videos locally in your browser with FFmpeg WebAssembly and Web Audio — zero login or signup.",
   navCreator: "Creator",
   navSounds: "Sound Library",
   navPoc: "Compatibility",
@@ -124,13 +122,11 @@ const EN_DICT: UiDictionary = {
   dropTitle: "Drop your sticker media here or tap to browse",
   dropSubtitle: "Supports PNG, JPG, WebP, GIF, MP4, MOV, WebM • Stays 100% in your browser",
   browseBtn: "Choose Image, GIF or Video",
-  samplesHint: "Or try a ready-made sample sticker",
   step2Title: "Add sound or record voice",
   step3Title: "Fine-tune timing, audio & look",
   motionLabel: "Photo Motion Animation",
   voiceLabel: "Funny Voice Filter",
   lengthLabel: "Length:",
-  moreTweaks: "More Tweaks (Trim, Waveform, Caption, Volume, Crop)",
   step4Title: "Synchronized Preview",
   playBtn: "Play",
   pauseBtn: "Pause",
@@ -180,7 +176,7 @@ const EN_DICT: UiDictionary = {
     {
       question: "How do I create a WhatsApp sound sticker in my browser?",
       answer:
-        "Pick or drop an image, GIF, or short video in Step 1, choose a sound preset, upload audio, or record your voice in Step 2, adjust motion or timing (0.4 to 10 seconds) in Step 3, preview the synced result, and export WhatsApp-ready MP4, WebP, and OGG files directly on your device.",
+        "Inside the Sound Sticker Studio, switch between Upload a file (or paste with Ctrl+V), Record voice, or Soundboard SFX to add your image, GIF, or clip plus sound. Frame your 512×512 crop, adjust Clip Range (0.4 to 10 seconds), voice filters, motion, or Meme caption, verify timing in Synchronized Preview, and click Build Sound Sticker Bundle locally.",
     },
     {
       question: "Can a website send a native WhatsApp sound sticker directly to WhatsApp?",
@@ -285,13 +281,11 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     dropTitle: "Suelta tu archivo aquí o toca para buscar",
     dropSubtitle: "Soporta PNG, JPG, WebP, GIF, MP4, MOV, WebM • 100% local en tu navegador",
     browseBtn: "Elegir Imagen, GIF o Video",
-    samplesHint: "O prueba una plantilla de ejemplo",
     step2Title: "Añade sonido o graba tu voz",
     step3Title: "Ajusta movimiento, audio y estilo",
     motionLabel: "Animación de Foto",
     voiceLabel: "Filtro de Voz Divertido",
     lengthLabel: "Duración:",
-    moreTweaks: "Más Ajustes (Recorte, Forma de Onda, Texto, Volumen)",
     step4Title: "Vista Previa Sincronizada",
     playBtn: "Reproducir",
     pauseBtn: "Pausar",
@@ -341,7 +335,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       {
         question: "¿Cómo creo un sticker con sonido en mi navegador?",
         answer:
-          "Elige o suelta una foto, GIF o video en el Paso 1, selecciona un sonido o graba tu voz en el Paso 2, ajusta la animación o duración (0.4 a 10 segundos) en el Paso 3, revisa la vista previa y exporta tus archivos listos para WhatsApp.",
+          "En el Estudio de Stickers, elige Upload a file (o pega con Ctrl+V), Record voice o Soundboard SFX para combinar tu imagen, GIF o video con audio. Ajusta el encuadre 512×512, Clip Range (0.4 a 10 segundos), filtro de voz o subtítulo, revisa la vista previa y pulsa Generar Sticker con Sonido.",
       },
       {
         question: "¿Puede una web enviar un sticker con sonido nativo directo a WhatsApp?",
@@ -443,13 +437,11 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     dropTitle: "Solte sua mídia aqui ou toque para escolher",
     dropSubtitle: "Aceita PNG, JPG, WebP, GIF, MP4, MOV, WebM • 100% no seu navegador",
     browseBtn: "Escolher Imagem, GIF ou Vídeo",
-    samplesHint: "Ou teste um modelo pronto",
     step2Title: "Adicione som ou grave sua voz",
     step3Title: "Ajuste movimento, áudio e visual",
     motionLabel: "Animação da Foto",
     voiceLabel: "Filtro de Voz Divertido",
     lengthLabel: "Duração:",
-    moreTweaks: "Mais Ajustes (Corte, Onda, Legenda, Volume)",
     step4Title: "Prévia Sincronizada",
     playBtn: "Tocar",
     pauseBtn: "Pausar",
@@ -499,7 +491,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       {
         question: "Como faço uma figurinha com som no navegador?",
         answer:
-          "Escolha uma imagem, GIF ou vídeo no Passo 1, selecione um som ou grave sua voz no Passo 2, ajuste a animação e duração (0.4 a 10s) no Passo 3, confira a prévia e baixe os arquivos prontos.",
+          "No Estúdio, use Upload a file (ou Ctrl+V), Record voice ou Soundboard SFX para unir foto, GIF ou vídeo com som. Ajuste o recorte 512×512, Clip Range (0.4 a 10s), filtro de voz ou legenda, confira a prévia e gere sua figurinha localmente.",
       },
       {
         question: "Um site consegue enviar figurinhas com som nativas direto para o WhatsApp?",
@@ -601,13 +593,11 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     dropTitle: "உங்கள் கோப்பை இங்கே விடவும் அல்லது தேர்ந்தெடுக்கவும்",
     dropSubtitle: "PNG, JPG, WebP, GIF, MP4, MOV, WebM • உலாவிக்குள் மட்டுமே இயங்கும்",
     browseBtn: "படம், GIF அல்லது வீடியோ தேர்வு செய்",
-    samplesHint: "அல்லது மாதிரி ஸ்டிக்கரை முயற்சிக்கவும்",
     step2Title: "ஒலி சேர்க்கவும் அல்லது குரல் பதிவு செய்யவும்",
     step3Title: "அசைவு, ஒலி மற்றும் வடிவத்தை சரிசெய்யவும்",
     motionLabel: "புகைப்பட அசைவு (Motion)",
     voiceLabel: "குரல் விளைவு (Voice Filter)",
     lengthLabel: "நீளம்:",
-    moreTweaks: "கூடுதல் அமைப்புகள் (நேரம், உரை, ஒலி அளவு)",
     step4Title: "ஒத்திசைக்கப்பட்ட முன்னோட்டம்",
     playBtn: "இயக்கு",
     pauseBtn: "நிறுத்து",
@@ -657,7 +647,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       {
         question: "உலாவியிலேயே WhatsApp ஒலி ஸ்டிக்கர் உருவாக்குவது எப்படி?",
         answer:
-          "படி 1-ல் படம், GIF அல்லது வீடியோவைத் தேர்வு செய்து, படி 2-ல் ஒலி அல்லது குரல் பதிவைச் சேர்த்து, படி 3-ல் அசைவு மற்றும் நேரத்தை (0.4–10s) அமைத்து ஏற்றுமதி செய்யவும்.",
+          "ஸ்டுடியோவில் Upload a file, Record voice அல்லது Soundboard SFX மூலம் படம், GIF அல்லது வீடியோவுடன் ஒலியைச் சேருங்கள். பின்னர் 512×512 crop, Clip Range (0.4–10s), அசைவு மற்றும் Caption அமைத்து நேரடியாக ஏற்றுமதி செய்யலாம்.",
       },
       {
         question: "இணையதளத்திலிருந்து நேரடியாக WhatsApp-க்கு ஒலி ஸ்டிக்கர் அனுப்ப முடியுமா?",
@@ -759,13 +749,11 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     dropTitle: "ඔබේ ගොනුව මෙහි දමන්න හෝ තෝරන්න",
     dropSubtitle: "PNG, JPG, WebP, GIF, MP4, MOV, WebM • 100% ඔබේ බ්‍රව්සරයේ",
     browseBtn: "පින්තූර, GIF හෝ වීඩියෝ තෝරන්න",
-    samplesHint: "නැතිනම් නියැදි ස්ටිකරයක් අත්හදා බලන්න",
     step2Title: "ශබ්දයක් එක් කරන්න හෝ හඬ පටිගත කරන්න",
     step3Title: "චලනය, ශබ්දය සහ පෙනුම සකසන්න",
     motionLabel: "ඡායාරූප චලන (Motion)",
     voiceLabel: "කටහඬ ප්‍රයෝග (Voice)",
     lengthLabel: "දිග:",
-    moreTweaks: "වැඩිදුර සැකසුම් (කැපීම, ශීර්ෂපාඨ, ශබ්ද මට්ටම)",
     step4Title: "සමමුහුර්ත පෙරදසුන",
     playBtn: "ධාවනය",
     pauseBtn: "විරාමය",
@@ -815,7 +803,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       {
         question: "බ්‍රව්සරය තුළම WhatsApp ශබ්ද ස්ටිකරයක් සාදාගන්නේ කෙසේද?",
         answer:
-          "පියවර 1 හි පින්තූරයක් හෝ වීඩියෝවක් තෝරා, පියවර 2 හි ශබ්දයක් හෝ හඬ පටිගත කිරීමක් එක් කර, පියවර 3 හි චලනය හා කාලය (තත්. 0.4–10) සකසා export කරන්න.",
+          "ස්ටුඩියෝවේ Upload a file, Record voice හෝ Soundboard SFX මගින් පින්තූරයක්, GIF හෝ වීඩියෝවක් සමඟ ශබ්දය එක් කරන්න. 512×512 crop, Clip Range (තත්. 0.4–10) හා චලනය සකසා export කරන්න.",
       },
       {
         question: "වෙබ් අඩවියකින් කෙලින්ම WhatsApp වෙත ශබ්ද ස්ටිකර් යැවිය හැකිද?",
@@ -917,13 +905,11 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     dropTitle: "फाइल यहाँ ड्रॉप करें या चुनने के लिए टैप करें",
     dropSubtitle: "PNG, JPG, WebP, GIF, MP4, MOV, WebM • 100% आपके ब्राउज़र में",
     browseBtn: "फोटो, GIF या वीडियो चुनें",
-    samplesHint: "या तैयार सैंपल स्टिकर आज़माएं",
     step2Title: "साउंड जोड़ें या आवाज़ रिकॉर्ड करें",
     step3Title: "मोशन, ऑडियो और स्टाइल सेट करें",
     motionLabel: "फोटो मोशन एनिमेशन",
     voiceLabel: "मज़ेदार वॉइस फ़िल्टर",
     lengthLabel: "लंबाई:",
-    moreTweaks: "और सेटिंग्स (ट्रिम, वेवफॉर्म, कैप्शन, वॉल्यूम)",
     step4Title: "सिंक्ड प्रीव्यू",
     playBtn: "चलाएं",
     pauseBtn: "रोकें",
@@ -973,7 +959,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       {
         question: "मैं ब्राउज़र में WhatsApp साउंड स्टिकर कैसे बनाऊं?",
         answer:
-          "स्टेप 1 में फोटो, GIF या वीडियो चुनें, स्टेप 2 में साउंड या आवाज़ जोड़ें, स्टेप 3 में मोशन और समय (0.4–10 सेकंड) सेट करें और एक्सपोर्ट करें।",
+          "स्टूडियो में Upload a file, Record voice या Soundboard SFX टैब से फोटो, GIF या वीडियो और आवाज़ जोड़ें। 512×512 क्रॉप, Clip Range (0.4–10 सेकंड), मोशन और कैप्शन सेट करके सीधे एक्सपोर्ट करें।",
       },
       {
         question: "क्या कोई वेबसाइट सीधे WhatsApp में नेटिव साउंड स्टिकर भेज सकती है?",
@@ -1075,13 +1061,11 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
     dropTitle: "اسحب الملف هنا أو اضغط للاختيار",
     dropSubtitle: "يدعم PNG و JPG و WebP و GIF و MP4 و MOV و WebM • يعمل محلياً بالكامل",
     browseBtn: "اختر صورة أو GIF أو فيديو",
-    samplesHint: "أو جرّب قالباً جاهزاً",
     step2Title: "أضف صوتاً أو سجّل صوتك",
     step3Title: "اضبط الحركة والصوت والشكل",
     motionLabel: "حركة الصورة",
     voiceLabel: "فلتر الصوت المضحك",
     lengthLabel: "المدة:",
-    moreTweaks: "تعديلات إضافية (القص، النص، مستوى الصوت، الاقتصاص)",
     step4Title: "معاينة متزامنة",
     playBtn: "تشغيل",
     pauseBtn: "إيقاف",
@@ -1131,7 +1115,7 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       {
         question: "كيف أصنع ملصق واتساب بالصوت في المتصفح؟",
         answer:
-          "اختر صورة أو GIF أو فيديو في الخطوة 1، ثم أضف صوتاً أو سجّل صوتك في الخطوة 2، واضبط الحركة والمدة (0.4 إلى 10 ثوانٍ) في الخطوة 3 ثم صدّر الملفات.",
+          "داخل الاستوديو، استخدم Upload a file (أو الصق عبر Ctrl+V) و Record voice و Soundboard SFX لإضافة صورتك أو الفيديو مع الصوت. اضبط القص 512×512 ونطاق القص Clip Range (0.4 إلى 10 ثوانٍ) والحركة والنص ثم صدّر الملفات محلياً.",
       },
       {
         question: "هل يستطيع موقع ويب إرسال ملصق صوتي أصلي تلقائياً إلى واتساب؟",

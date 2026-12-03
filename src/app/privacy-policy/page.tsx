@@ -6,7 +6,7 @@ import { SITE_CONFIG } from "@/lib/seo/site-config";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Comprehensive privacy policy detailing browser-local media processing, contact and optional sharing data, security logs, Google AdSense advertising cookies, Consent Mode v2, and your privacy rights.",
+    "Privacy policy explaining local browser FFmpeg processing, contact form storage, security rate limits, Google AdSense cookies, and Consent Mode v2.",
   alternates: { canonical: "/privacy-policy" },
 };
 
@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
     <EditorialPage
       badge="Privacy Policy"
       title="Privacy Policy"
-      subtitle="Last updated: December 2, 2026"
+      subtitle="Last updated: December 4, 2026"
     >
       <p>
         This Privacy Policy explains how{" "}
@@ -76,8 +76,8 @@ export default function PrivacyPolicyPage() {
         service attacks. When you interact with server endpoints such as{" "}
         <code>/api/contact</code> or <code>/api/channel/publish</code>, a
         short-lived IP counter is stored in Upstash Redis (1-hour rolling window)
-        to enforce rate limits. Where active, Cloudflare Turnstile may perform
-        automated bot verification.
+        to enforce rate limits alongside automated honeypot spam checks and
+        binary signature verification.
       </p>
 
       <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">

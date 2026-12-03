@@ -1,11 +1,6 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  checkRateLimit,
-  isRedisConfigured,
-  redisCommand,
-} from "@/lib/storage/redis";
-import { verifyTurnstileToken } from "@/lib/moderation/validate";
+import { checkRateLimit, isRedisConfigured, redisCommand } from "@/lib/storage/redis";
 import { SITE_CONFIG } from "@/lib/seo/site-config";
 
 const ALLOWED_TOPICS = new Set([
@@ -122,21 +117,6 @@ export async function POST(req: NextRequest) {
         { error: "Unable to process submission." },
         { status: 400 }
       );
-    }
-
-    if (
-      process.env.TURNSTILE_SECRET_KEY &&
-      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
-    ) {
-      const token =
-        typeof body.turnstileToken === "string" ? body.turnstileToken : null;
-      const verified = await verifyTurnstileToken(token, ip);
-      if (!verified) {
-        return NextResponse.json(
-          { error: "Security verification failed. Please retry." },
-          { status: 403 }
-        );
-      }
     }
 
     const topic = String(body.topic || "general").trim().toLowerCase();

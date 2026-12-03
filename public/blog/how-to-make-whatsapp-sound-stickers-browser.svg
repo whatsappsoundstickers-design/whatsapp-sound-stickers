@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="t1 d1">
+  <title id="t1">Browser Sound Sticker Studio Single-View Workflow</title>
+  <desc id="d1">Three-stage diagram illustrating the unified browser Sound Sticker Studio workflow: media and sound input, interactive square crop and Clip Range trim, and 5-file local FFmpeg WebAssembly export.</desc>
+  <defs><style>.label{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#17172D}.muted{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#475569}</style></defs>
+  <rect width="880" height="420" rx="20" fill="#FFFDF8"/>
+  <rect x="16" y="16" width="848" height="388" rx="16" fill="#FFF9EC" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="200" y="34" width="480" height="32" rx="16" fill="#FFD43B" stroke="#17172D" stroke-width="2"/>
+  <text x="440" y="55" text-anchor="middle" class="label" font-size="13" font-weight="800">UNIFIED BROWSER STUDIO • NO ACCOUNT • NO QR LINKING</text>
+  <text x="440" y="96" text-anchor="middle" class="label" font-size="21" font-weight="800">How Browser Audio Stickers Compile From Input to 5-File Bundle</text>
+
+  <rect x="44" y="126" width="236" height="228" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="62" y="144" width="200" height="28" rx="8" fill="#3155E8"/>
+  <text x="162" y="163" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="12" font-weight="800">INPUT TABS</text>
+  <text x="64" y="198" class="label" font-size="12" font-weight="700">• Upload a file (or Ctrl+V)</text>
+  <text x="64" y="218" class="muted" font-size="11">  PNG, JPG, GIF, WebP, MP4, MOV</text>
+  <text x="64" y="248" class="label" font-size="12" font-weight="700">• Record voice (0.4–10s)</text>
+  <text x="64" y="268" class="muted" font-size="11">  Direct HTTPS browser mic capture</text>
+  <text x="64" y="298" class="label" font-size="12" font-weight="700">• Soundboard SFX (17 Presets)</text>
+  <text x="64" y="318" class="muted" font-size="11">  Procedural Web Audio synthesis</text>
+
+  <path d="M288 240 H314" stroke="#17172D" stroke-width="3" stroke-linecap="round"/>
+  <path d="M308 232 L318 240 L308 248" fill="none" stroke="#17172D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="322" y="126" width="236" height="228" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="340" y="144" width="200" height="28" rx="8" fill="#F45C9A"/>
+  <text x="440" y="163" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="12" font-weight="800">SQUARE CROP &amp; CLIP RANGE</text>
+  <text x="342" y="198" class="label" font-size="12" font-weight="700">• 512×512 Visual Cropper</text>
+  <text x="342" y="218" class="muted" font-size="11">  Fill Square / Fit Whole + Bg color</text>
+  <text x="342" y="248" class="label" font-size="12" font-weight="700">• Motion + Voice Filters</text>
+  <text x="342" y="268" class="muted" font-size="11">  Chipmunk, Deep, Echo &amp; Vol/Speed</text>
+  <text x="342" y="298" class="label" font-size="12" font-weight="700">• Synchronized Preview</text>
+  <text x="342" y="318" class="muted" font-size="11">  Waveform trim + Meme caption</text>
+
+  <path d="M566 240 H592" stroke="#17172D" stroke-width="3" stroke-linecap="round"/>
+  <path d="M586 232 L596 240 L586 248" fill="none" stroke="#17172D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="600" y="126" width="236" height="228" rx="16" fill="#A8E6C2" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="618" y="144" width="200" height="28" rx="8" fill="#17172D"/>
+  <text x="718" y="163" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="12" font-weight="800">5-FILE LOCAL EXPORT</text>
+  <text x="620" y="198" class="label" font-size="12" font-weight="700">✓ sticker.mp4 (512×512 H.264)</text>
+  <text x="620" y="222" class="label" font-size="12" font-weight="700">✓ sticker.webp (≤ 950 KB EXIF)</text>
+  <text x="620" y="246" class="label" font-size="12" font-weight="700">✓ audio.ogg (48 kHz Opus)</text>
+  <text x="620" y="270" class="label" font-size="12" font-weight="700">✓ audio.mp3 + cover.jpg</text>
+  <rect x="618" y="292" width="200" height="42" rx="10" fill="#FFFFFF" stroke="#17172D" stroke-width="1.5"/>
+  <text x="718" y="317" text-anchor="middle" class="label" font-size="11" font-weight="800">Build Sound Sticker Bundle</text>
+
+  <text x="440" y="386" text-anchor="middle" class="muted" font-size="12" font-weight="600">www.whatsappsoundstickers.com — Local FFmpeg WebAssembly Workflow</text>
+</svg>

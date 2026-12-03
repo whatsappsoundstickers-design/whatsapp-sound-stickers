@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="t6 d6">
+  <title id="t6">Voice Reaction Recording and Web Audio Filter Pipeline</title>
+  <desc id="d6">Four-stage diagram covering 15-20 cm off-axis mic distance, Clip Range waveform trimming, Web Audio DSP filters (Chipmunk, Deep, Echo), and Volume Boost before export.</desc>
+  <defs><style>.label{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#17172D}.muted{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#475569}</style></defs>
+  <rect width="880" height="420" rx="20" fill="#FFFDF8"/>
+  <rect x="16" y="16" width="848" height="388" rx="16" fill="#FFF9EC" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="200" y="34" width="480" height="32" rx="16" fill="#F45C9A" stroke="#17172D" stroke-width="2"/>
+  <text x="440" y="55" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="13" font-weight="800">LIVE MIC CAPTURE • OFFLINEAUDIOCONTEXT DSP FILTERS</text>
+  <text x="440" y="96" text-anchor="middle" class="label" font-size="21" font-weight="800">Recording Clean Voice Stickers Without Clipping or Dead Air</text>
+
+  <rect x="44" y="130" width="184" height="218" rx="14" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <text x="136" y="162" text-anchor="middle" class="label" font-size="14" font-weight="800">1. Mic Technique</text>
+  <text x="60" y="198" class="muted" font-size="11">Hold mic 15–20 cm</text>
+  <text x="60" y="216" class="muted" font-size="11">at an off-axis angle</text>
+  <text x="60" y="246" class="muted" font-size="11">Tap Record voice</text>
+  <text x="60" y="264" class="muted" font-size="11">once over HTTPS</text>
+  <text x="60" y="294" class="muted" font-size="11">Watch level bars</text>
+  <text x="60" y="312" class="muted" font-size="11">avoid red clipping</text>
+
+  <rect x="246" y="130" width="184" height="218" rx="14" fill="#FFD43B" stroke="#17172D" stroke-width="2.5"/>
+  <text x="338" y="162" text-anchor="middle" class="label" font-size="14" font-weight="800">2. Waveform Trim</text>
+  <text x="262" y="198" class="label" font-size="11" font-weight="700">Clip Range Panel</text>
+  <text x="262" y="220" class="muted" font-size="11">Pull Start right to</text>
+  <text x="262" y="238" class="muted" font-size="11">the first speech peak</text>
+  <text x="262" y="268" class="muted" font-size="11">Keep punchlines crisp</text>
+  <text x="262" y="286" class="muted" font-size="11">between 0.8s &amp; 3.5s</text>
+
+  <rect x="448" y="130" width="184" height="218" rx="14" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <text x="540" y="162" text-anchor="middle" class="label" font-size="14" font-weight="800">3. Voice Filters</text>
+  <text x="464" y="198" class="label" font-size="11" font-weight="700">• Normal (Natural)</text>
+  <text x="464" y="224" class="label" font-size="11" font-weight="700">• Chipmunk (Fast High)</text>
+  <text x="464" y="250" class="label" font-size="11" font-weight="700">• Deep (Boss Tone)</text>
+  <text x="464" y="276" class="label" font-size="11" font-weight="700">• Echo (Delay Tail)</text>
+  <text x="464" y="308" class="muted" font-size="11">+ Vol/Speed up to 200%</text>
+
+  <rect x="650" y="130" width="186" height="218" rx="14" fill="#A8E6C2" stroke="#17172D" stroke-width="2.5"/>
+  <text x="743" y="162" text-anchor="middle" class="label" font-size="14" font-weight="800">4. Preview Sync</text>
+  <text x="666" y="198" class="muted" font-size="11">Hit Preview clip to</text>
+  <text x="666" y="216" class="muted" font-size="11">hear exact rendered</text>
+  <text x="666" y="234" class="muted" font-size="11">OfflineAudioContext</text>
+  <text x="666" y="264" class="muted" font-size="11">Pair Bounce motion</text>
+  <text x="666" y="282" class="muted" font-size="11">+ short top/bottom</text>
+  <text x="666" y="300" class="muted" font-size="11">Meme caption text</text>
+
+  <text x="440" y="386" text-anchor="middle" class="muted" font-size="12" font-weight="600">www.whatsappsoundstickers.com — Web Audio Voice Reaction Guide</text>
+</svg>

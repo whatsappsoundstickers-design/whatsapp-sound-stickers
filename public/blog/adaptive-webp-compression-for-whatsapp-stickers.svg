@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="t3 d3">
+  <title id="t3">4-Tier Adaptive Animated WebP Compression Ladder</title>
+  <desc id="d3">Chart showing how four adaptive FPS and Quality tiers (12 FPS Q55 down to 6 FPS Q25) keep 512x512 animated WebP stickers under 950 KB alongside hybrid FFmpeg seeking.</desc>
+  <defs><style>.label{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#17172D}.muted{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#475569}</style></defs>
+  <rect width="880" height="420" rx="20" fill="#FFFDF8"/>
+  <rect x="16" y="16" width="848" height="388" rx="16" fill="#FFF9EC" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="200" y="34" width="480" height="32" rx="16" fill="#3155E8" stroke="#17172D" stroke-width="2"/>
+  <text x="440" y="55" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="13" font-weight="800">512×512 ANIMATED WEBP • TARGET CEILING ≤ 950 KB</text>
+  <text x="440" y="96" text-anchor="middle" class="label" font-size="21" font-weight="800">Adaptive Frame-Rate &amp; Quality Compression Ladder</text>
+
+  <rect x="44" y="130" width="184" height="218" rx="14" fill="#A8E6C2" stroke="#17172D" stroke-width="2.5"/>
+  <text x="136" y="162" text-anchor="middle" class="label" font-size="14" font-weight="800">Tier 1 (Default)</text>
+  <text x="136" y="194" text-anchor="middle" class="label" font-size="22" font-weight="800">12 FPS • Q55</text>
+  <text x="60" y="232" class="label" font-size="11" font-weight="700">Ideal For:</text>
+  <text x="60" y="250" class="muted" font-size="11">• 1.5s–3.5s clips</text>
+  <text x="60" y="268" class="muted" font-size="11">• Transparent PNGs</text>
+  <text x="60" y="286" class="muted" font-size="11">• Clean photo loops</text>
+  <text x="136" y="328" text-anchor="middle" class="label" font-size="11" font-weight="800">Passes if ≤ 950 KB</text>
+
+  <rect x="246" y="130" width="184" height="218" rx="14" fill="#FFD43B" stroke="#17172D" stroke-width="2.5"/>
+  <text x="338" y="162" text-anchor="middle" class="label" font-size="14" font-weight="800">Tier 2 (Step-Down)</text>
+  <text x="338" y="194" text-anchor="middle" class="label" font-size="22" font-weight="800">10 FPS • Q42</text>
+  <text x="262" y="232" class="label" font-size="11" font-weight="700">Ideal For:</text>
+  <text x="262" y="250" class="muted" font-size="11">• 3s–5s active video</text>
+  <text x="262" y="268" class="muted" font-size="11">• Color captions</text>
+  <text x="262" y="286" class="muted" font-size="11">• Balanced sharpness</text>
+  <text x="338" y="328" text-anchor="middle" class="label" font-size="11" font-weight="800">Triggers if &gt; 950 KB</text>
+
+  <rect x="448" y="130" width="184" height="218" rx="14" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <text x="540" y="162" text-anchor="middle" class="label" font-size="14" font-weight="800">Tier 3 (Budget)</text>
+  <text x="540" y="194" text-anchor="middle" class="label" font-size="22" font-weight="800">8 FPS • Q32</text>
+  <text x="464" y="232" class="label" font-size="11" font-weight="700">Ideal For:</text>
+  <text x="464" y="250" class="muted" font-size="11">• Busy 5–7s footage</text>
+  <text x="464" y="268" class="muted" font-size="11">• Heavy camera motion</text>
+  <text x="464" y="286" class="muted" font-size="11">• Dense color gradients</text>
+  <text x="540" y="328" text-anchor="middle" class="label" font-size="11" font-weight="800">Keeps loops valid</text>
+
+  <rect x="650" y="130" width="186" height="218" rx="14" fill="#FFEBF3" stroke="#17172D" stroke-width="2.5"/>
+  <text x="743" y="162" text-anchor="middle" class="label" font-size="14" font-weight="800">Tier 4 (Fallback)</text>
+  <text x="743" y="194" text-anchor="middle" class="label" font-size="22" font-weight="800">6 FPS • Q25</text>
+  <text x="666" y="232" class="label" font-size="11" font-weight="700">Safety Ceiling:</text>
+  <text x="666" y="250" class="muted" font-size="11">• Long 8–10s clips</text>
+  <text x="666" y="268" class="muted" font-size="11">• Saves EXIF chunk</text>
+  <text x="666" y="286" class="muted" font-size="11">• Prevents file fails</text>
+  <text x="743" y="328" text-anchor="middle" class="label" font-size="11" font-weight="800">Use MP4 for crisp 10s</text>
+
+  <text x="440" y="386" text-anchor="middle" class="muted" font-size="12" font-weight="600">www.whatsappsoundstickers.com — Adaptive WebP &amp; Hybrid Seek Engineering</text>
+</svg>

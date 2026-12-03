@@ -29,9 +29,10 @@ try {
 } catch (e) {}
 `.trim();
 
-const CONSENT_MODE_INIT_SCRIPT = `
+const CONSENT_AND_TAG_INIT_SCRIPT = `
 window.dataLayer = window.dataLayer || [];
 function gtag(){window.dataLayer.push(arguments);}
+window.gtag = window.gtag || gtag;
 gtag('consent', 'default', {
   'ad_storage': 'denied',
   'ad_user_data': 'denied',
@@ -47,12 +48,15 @@ gtag('consent', 'default', {
   'analytics_storage': 'denied',
   'wait_for_update': 500
 });
-`.trim();
-
-const GOOGLE_TAG_INIT_SCRIPT = `
-window.dataLayer = window.dataLayer || [];
-function gtag(){window.dataLayer.push(arguments);}
 gtag('js', new Date());
+(function(){
+  try {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WC26L69Q';
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();
 `.trim();
 
 export const metadata: Metadata = {
@@ -110,14 +114,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: SYNC_LOCALE_ATTR_SCRIPT }}
         />
         <script
-          dangerouslySetInnerHTML={{ __html: CONSENT_MODE_INIT_SCRIPT }}
-        />
-        <script
-          async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-WC26L69Q"
-        />
-        <script
-          dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_INIT_SCRIPT }}
+          dangerouslySetInnerHTML={{ __html: CONSENT_AND_TAG_INIT_SCRIPT }}
         />
         {VALID_ADSENSE_CLIENT_ID && (
           <script

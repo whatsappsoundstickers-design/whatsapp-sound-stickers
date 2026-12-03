@@ -15,7 +15,7 @@ export default function TermsPage() {
     <EditorialPage
       badge="Terms of Service"
       title="Terms of Service"
-      subtitle="Last updated: December 2, 2026"
+      subtitle="Last updated: December 4, 2026"
     >
       <p>
         By accessing or using <strong>{SITE_CONFIG.shortName}</strong> (
@@ -68,11 +68,15 @@ export default function TermsPage() {
         or decline any submission at our sole discretion.
       </p>
       <p>
-        Our built-in 17 Sound Library presets are procedurally synthesized in
-        code using the Web Audio API rather than sourced from third-party
-        recordings, and our starter sample badges are custom geometric SVG
-        templates. You are free to mix them into personal reaction stickers and
-        exports created with this studio.
+        Our built-in 17 Soundboard SFX presets are procedurally synthesized in
+        browser code using the Web Audio API rather than sourced from
+        third-party recordings, and photo animation/caption styles render locally
+        on HTML5 Canvas. You are free to mix those built-in presets with your
+        own original photos, graphics, and voice recordings for personal chat
+        reactions. You may not represent our synthesized sound library or web
+        interface as your own standalone software product or upload third-party
+        copyrighted audio, music tracks, or private likenesses without
+        authorization.
       </p>
 
       <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
@@ -118,6 +122,30 @@ export default function TermsPage() {
         liable for indirect, incidental, or consequential damages resulting from
         browser crashes, lost unsaved edits, third-party app updates, or
         user-created content.
+      </p>
+
+      <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
+        7. Governing Terms Updates &amp; Contact
+      </h2>
+      <p>
+        We may revise these Terms of Service periodically as browser encoders,
+        export capabilities, or regional legal obligations evolve. Material
+        changes are reflected by updating the &ldquo;Last updated&rdquo; date
+        at the top of this page. Continued use of the studio or guides after an
+        update indicates acceptance of the revised terms. If you have questions
+        about permitted uses, trademark attribution, or Channel moderation
+        rules, please contact us through our{" "}
+        <Link href="/contact" className="font-bold text-[#3155E8] underline">
+          Contact page
+        </Link>{" "}
+        or email{" "}
+        <a
+          href={`mailto:${SITE_CONFIG.email}`}
+          className="font-bold text-[#3155E8] underline"
+        >
+          {SITE_CONFIG.email}
+        </a>
+        .
       </p>
     </EditorialPage>
   );

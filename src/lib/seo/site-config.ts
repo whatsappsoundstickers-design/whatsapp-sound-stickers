@@ -16,9 +16,9 @@ export const SITE_CONFIG = {
   domain: "www.whatsappsoundstickers.com",
   url: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   email: "whatsappsoundstickers@gmail.com",
-  lastUpdatedIso: "2026-12-03",
+  lastUpdatedIso: "2026-12-04",
   description:
-    "Independent browser studio for creating WhatsApp sound stickers from images, GIFs, and videos using local FFmpeg WebAssembly and Web Audio synthesis — no account signup required.",
+    "Create WhatsApp sound stickers from photos, GIFs, and videos locally in your browser with FFmpeg WebAssembly and Web Audio — zero login or signup.",
   keywords: [
     "WhatsApp Sound Stickers",
     "Browser Audio Sticker Studio",

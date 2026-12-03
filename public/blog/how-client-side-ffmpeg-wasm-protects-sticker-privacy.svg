@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="t7 d7">
+  <title id="t7">Local FFmpeg WebAssembly Privacy Sandbox Diagram</title>
+  <desc id="d7">Diagram comparing cloud upload converters with SoundStickers Studio same-origin single-threaded FFmpeg WebAssembly running strictly inside browser MEMFS RAM.</desc>
+  <defs><style>.label{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#17172D}.muted{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#475569}</style></defs>
+  <rect width="880" height="420" rx="20" fill="#FFFDF8"/>
+  <rect x="16" y="16" width="848" height="388" rx="16" fill="#FFF9EC" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="200" y="34" width="480" height="32" rx="16" fill="#A8E6C2" stroke="#17172D" stroke-width="2"/>
+  <text x="440" y="55" text-anchor="middle" class="label" font-size="13" font-weight="800">SAME-ORIGIN WASM • ZERO PRIVATE UPLOADS • MEMFS RAM</text>
+  <text x="440" y="96" text-anchor="middle" class="label" font-size="21" font-weight="800">How Browser-Local Transcoding Keeps Private Media On-Device</text>
+
+  <rect x="48" y="130" width="366" height="218" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="68" y="148" width="185" height="26" rx="13" fill="#FFEBF3" stroke="#17172D" stroke-width="1.5"/>
+  <text x="160" y="166" text-anchor="middle" class="label" font-size="11" font-weight="800">CLOUD UPLOAD TOOLS</text>
+  <text x="68" y="200" class="muted" font-size="12">• Photos/voices sent to external buckets</text>
+  <text x="68" y="226" class="muted" font-size="12">• Unknown cloud retention schedules</text>
+  <text x="68" y="252" class="muted" font-size="12">• Slow cellular upload wait times</text>
+  <text x="68" y="278" class="muted" font-size="12">• Often paired with account/QR logins</text>
+  <text x="68" y="320" class="label" font-size="11" font-weight="700">Personal media leaves your device</text>
+
+  <rect x="466" y="130" width="366" height="218" rx="16" fill="#3155E8" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="486" y="148" width="210" height="26" rx="13" fill="#FFD43B" stroke="#17172D" stroke-width="1.5"/>
+  <text x="591" y="166" text-anchor="middle" class="label" font-size="11" font-weight="800">SOUNDSTICKERS BROWSER SANDBOX</text>
+  <text x="486" y="200" fill="#E0E7FF" font-family="system-ui,sans-serif" font-size="12">✓ Same-origin /ffmpeg/ WASM runtime</text>
+  <text x="486" y="226" fill="#E0E7FF" font-family="system-ui,sans-serif" font-size="12">✓ Single-threaded (no SharedArrayBuffer)</text>
+  <text x="486" y="252" fill="#E0E7FF" font-family="system-ui,sans-serif" font-size="12">✓ Canvas + Web Audio process locally</text>
+  <text x="486" y="278" fill="#E0E7FF" font-family="system-ui,sans-serif" font-size="12">✓ Tab refresh clears temporary RAM URLs</text>
+  <text x="486" y="320" fill="#A8E6C2" font-family="system-ui,sans-serif" font-size="11" font-weight="700">Verifiable 0 KB media uploads in DevTools</text>
+
+  <text x="440" y="386" text-anchor="middle" class="muted" font-size="12" font-weight="600">www.whatsappsoundstickers.com — Privacy &amp; Local WASM Engineering</text>
+</svg>

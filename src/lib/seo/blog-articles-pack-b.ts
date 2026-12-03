@@ -18,7 +18,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     description:
       "Detailed comparison of how iPhone iOS and Android WhatsApp builds handle audio stickers, Silent switch pitfalls, and universal browser export strategies for mixed friend groups.",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-04",
     readTime: "8 min read",
     category: "Device Guide",
     image: "/blog/whatsapp-sound-stickers-on-iphone-ios-vs-android.svg",
@@ -46,7 +46,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
         bullets: [
           "Always test tapped playback with the left-side Silent switch clicked upward before assuming a friend sent a broken mute file.",
           "Share 512×512 sticker.mp4 via the iOS Share Sheet whenever mixed Android and iPhone chats include members on older app updates.",
-          "Grant Safari microphone permission once inside Step 2 Record if you want to voice hilarious replies straight from an iPhone.",
+          "Grant Safari microphone permission once inside Record voice if you want to voice hilarious replies straight from an iPhone.",
         ],
       },
       {
@@ -80,8 +80,8 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
             ],
             [
               "Mic Voice Recording (10s)",
-              "Allow Safari microphone prompt in Step 2",
-              "Allow Chrome microphone prompt in Step 2",
+              "Allow Safari mic prompt in Record voice",
+              "Allow Chrome mic prompt in Record voice",
             ],
           ],
         },
@@ -94,9 +94,9 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
         ],
         numberedSteps: [
           "Before previewing audio on an iPhone in Safari, flip the side Silent switch off (Action Button unmuted on newer models) and raise Media Volume.",
-          "Drop your PNG, JPG, GIF, or clip into Step 1, record or select a crisp audio clip in Step 2, and apply Motion or Voice Filters in Step 3.",
-          "Tap Play inside Synchronized Preview once to unlock mobile Safari Web Audio and confirm clear volume and timing.",
-          "Click Build Sound Sticker Bundle, then open Send to WhatsApp and tap Share Video (MP4) to drop the 512×512 square clip into mixed iPhone/Android groups.",
+          "Drop your PNG, JPG, GIF, or clip into Upload a file, record or select a sound via Record voice or Soundboard SFX, and customize Motion or Voice Filters in Clip Range.",
+          "Tap Preview clip inside Clip Range once to unlock mobile Safari Web Audio and confirm clear volume and timing.",
+          "Click Build Sound Sticker Bundle, then open SEND TO WHATSAPP and tap Share Video (MP4) to drop the 512×512 square clip into mixed iPhone/Android groups.",
           "Keep the full downloaded bundle (including sticker.webp and audio.ogg) if Android teammates want local animated WebP companion files.",
         ],
         tip: {
@@ -125,11 +125,11 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
             h4Blocks: [
               {
                 h4: "Update Official App First",
-                body: "Ask both iPhone and Android friends to check the App Store or Google Play Store—outdated builds strip audio rendering on received stickers.",
+                body: "Ask both iPhone and Android friends to check the App Store or Google Play Store—outdated builds can drop audio playback on received stickers.",
               },
               {
                 h4: "Always Keep Captions Readable",
-                body: "Adding 2–3 words of caption text in Step 3 makes stickers hilarious immediately, even if an iOS friend is reading silently on a commute.",
+                body: "Adding 2–3 words inside Meme caption (optional) makes stickers hilarious immediately, even if an iOS friend is reading silently on a commute.",
               },
             ],
           },
@@ -189,7 +189,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     description:
       "Step-by-step tutorial on transforming still PNG cutouts and JPG photos into animated 512×512 WhatsApp sound stickers with motion presets, captions, and browser audio.",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-04",
     readTime: "7 min read",
     category: "Step-by-Step Tutorial",
     image: "/blog/photo-to-whatsapp-sound-sticker-animate-still-images.svg",
@@ -215,7 +215,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
           "Creators on Reddit also point out another subtle advantage: static portrait cutouts let you center eyes and funny faces cleanly using Contain vs. Cover framing before adding motion. Unlike sloppy mobile video crops that slice off someone's forehead, browser Canvas framing gives you exact 512×512 visual balance every single time.",
         ],
         bullets: [
-          "Transparent PNG cutouts look sharpest over the Transparent background swatch in Step 3 when targeting Animated WebP packs.",
+          "Transparent PNG cutouts look sharpest over the Transparent Bg swatch when targeting Animated WebP packs.",
           "Solid Cream, Navy, Yellow, Pink, and Blue background swatches turn flat candid photos into vibrant pop-art reaction tiles.",
           "Because single-frame animations avoid heavy camera compression artifacts, 1.5s–3.5s clips hit peak 12 FPS WebP crispness.",
         ],
@@ -224,18 +224,18 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
         id: "photo-animation-walkthrough",
         heading: "How to Turn a Photo Into an Animated Sound Sticker Step by Step",
         paragraphs: [
-          "Use the three Studio tabs to frame your photo, attach original voice or synthesized sound, and dial in punchy looping motion without ever exporting out to a separate video editor.",
+          "Use the unified Studio workbench to frame your photo, attach original voice or synthesized sound, and dial in punchy looping motion without ever exporting out to a separate video editor.",
         ],
         numberedSteps: [
-          "Open Visual (Step 1) and drop, browse, or paste (Ctrl+V) any PNG, JPG, JPEG, or static WebP photo from your computer or phone.",
-          "Switch to Sound (Step 2) to select one of 17 procedural Soundboard hits (like Huh?! Confused, Ba-Dum-Tss, or Bruh Bass Drop), upload an MP3/WAV/OGG track you own, or record up to 10 seconds with your mic.",
-          "Open Style (Step 3) and click one of the Photo Motion Animation tiles: Bounce, Shake, Pulse, Zoom, or Spin (or keep Still if you prefer steady framing).",
-          "Choose a square background swatch—keep Transparent (checkerboard) for PNG cutouts, or pick Cream, Navy, Yellow, Pink, or Blue—then open More Tweaks to toggle Fit Whole (Contain) vs. Fill Square (Cover) and add a 1–3 word Caption.",
-          "Watch Synchronized Preview on the right, adjust trim sliders if needed, and click Build Sound Sticker Bundle to download or share immediately.",
+          "Open Upload a file and drop, Browse Files, or paste (Ctrl+V) any PNG, JPG, JPEG, or static WebP photo from your computer or phone.",
+          "Switch to Soundboard SFX to select one of 17 procedural audio presets (like Huh?! Confused, Ba-Dum-Tss, or Bruh Bass Drop), upload an MP3/WAV/OGG track you own, or record up to 10 seconds with Record voice.",
+          "Click a Motion preset below the cropper—Bounce, Shake, Pulse, Zoom, or Spin (or keep Still if you prefer steady framing).",
+          "Choose a square Bg swatch—keep Transparent (checkerboard) for PNG cutouts, or pick Cream, Navy, Yellow, Pink, or Blue—toggle Fit Whole vs. Fill Square in the crop toolbar, and add a 1–3 word Meme caption (optional).",
+          "Test timing in Synchronized Preview on the right, adjust Clip Range sliders if needed, and click Build Sound Sticker Bundle to download or share immediately.",
         ],
         tip: {
           title: "Pick Transparent Checkerboard for Cutout PNGs",
-          body: "When using a sticker cutout with the background already removed, keep Bg set to Transparent (the first swatch) and Crop set to Fit Whole in More Tweaks. Your exported sticker.webp will keep transparent alpha borders cleanly!",
+          body: "When using a sticker cutout with the background already removed, keep Bg set to Transparent (the first swatch) and framing set to Fit Whole. Your exported sticker.webp will keep transparent alpha borders cleanly!",
         },
       },
       {
@@ -305,7 +305,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
               "Run a quick sanity check in Synchronized Preview so your animated photo looks razor-sharp inside small WhatsApp chat bubbles:",
             ],
             bullets: [
-              "Check that bottom or top captions do not cover your pet's or friend's eyes—switch Top vs. Bottom caption toggle in More Tweaks cleanly.",
+              "Check that bottom or top captions do not cover your pet's or friend's eyes—switch TOP vs. BOTTOM caption position cleanly under Meme caption (optional).",
               "Keep loop length tight between 1.5s and 3.0s for comedy pictures so 12 FPS Animated WebP stays ultra-crisp well beneath the 950 KB limit.",
             ],
           },
@@ -315,7 +315,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     faqs: [
       {
         q: "Can I add sound to a normal photo sticker without turning it into a video first?",
-        a: "Yes. Drop any PNG, JPG, or static WebP into SoundStickers Studio, pick a Soundboard SFX or record your voice, and select Bounce, Shake, Pulse, Zoom, or Spin in Step 3—FFmpeg WebAssembly builds the animated video and WebP automatically.",
+        a: "Yes. Drop any PNG, JPG, or static WebP into SoundStickers Studio, pick a Soundboard SFX preset or tap Record voice, and select Bounce, Shake, Pulse, Zoom, or Spin under Motion—FFmpeg WebAssembly builds the animated video and WebP automatically.",
       },
       {
         q: "Will a transparent PNG sticker lose transparency after adding audio?",
@@ -323,7 +323,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
       },
       {
         q: "What dimensions should my reaction image be before uploading?",
-        a: "Any clean square or landscape photo above 512×512 works wonderfully. You do not need to pre-crop it externally—Step 3 toggles Fit Whole (Contain) or Fill Square (Cover) automatically.",
+        a: "Any clean square or landscape photo above 512×512 works wonderfully. You do not need to pre-crop it externally—the visual crop toolbar toggles Fit Whole or Fill Square automatically.",
       },
       {
         q: "Why do animated photo stickers export faster than big video clips?",
@@ -365,7 +365,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     description:
       "Security and privacy guide explaining why scanning WhatsApp QR codes on unknown sticker websites puts accounts at risk—and how browser-local FFmpeg tools keep you 100% disconnected and safe.",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-04",
     readTime: "7 min read",
     category: "Creator Tips",
     image: "/blog/make-whatsapp-sound-stickers-without-qr-or-whatsapp-login.svg",
@@ -442,9 +442,9 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
         ],
         numberedSteps: [
           "Open SoundStickers Studio directly—notice there are no login modals, phone fields, or QR codes anywhere on the page.",
-          "In Step 1 (Visual) and Step 2 (Sound), drop local media and pick a Soundboard preset or record your voice locally.",
-          "Refine motion, filters, trim handles, and captions in Step 3, then press Build Sound Sticker Bundle to compile all 5 files right inside your browser tab.",
-          "Tap Send to WhatsApp → Share Video (MP4) on mobile (or drag downloaded sticker.mp4 / sticker.webp + audio.ogg on desktop) directly into any friend chat.",
+          "Add local media under Upload a file and pick a Soundboard SFX preset or tap Record voice to capture your own audio locally.",
+          "Customize Motion, Voice Filters, Clip Range trim handles, and Meme caption, then press Build Sound Sticker Bundle to compile all 5 files right inside your browser tab.",
+          "Tap SEND TO WHATSAPP → Share Video (MP4) on mobile (or drag downloaded sticker.mp4 / sticker.webp + audio.ogg on desktop) directly into any friend chat.",
         ],
         tip: {
           title: "Verify Local Privacy Anytime in DevTools",
@@ -518,7 +518,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     title: "Why WhatsApp Sound Stickers Stay Muted & Loop 3 Times",
     metaTitle: "Why WhatsApp Sound Stickers Stay Muted & Loop 3x",
     metaDescription:
-      "Sent a WhatsApp sound sticker and heard silence? Fix tap-to-unmute behavior, Media vs. Ringer volume, Bluetooth routing, 3-loop caps, and awkward silent pauses.",
+      "Sound sticker silent in chat? Fix WhatsApp tap-to-unmute playback, Media vs. Ringer volume, Bluetooth routing, 3-loop limits, and dead air pauses.",
     primaryKeyword: "whatsapp sound sticker muted tap to play",
     secondaryKeywords: [
       "why whatsapp sound sticker no audio",
@@ -530,12 +530,12 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     description:
       "Deep diagnostic guide answering Reddit and X confusion about tap-to-play muting, 3-loop playback limits, Media vs. Ringer audio routing, Bluetooth hijacking, and waveform trimming.",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-04",
     readTime: "7 min read",
     category: "Troubleshooting",
     image: "/blog/whatsapp-sound-stickers-loop-limit-volume-mute-explained.svg",
     imageAlt:
-      "4-step diagnostic flow showing tap-to-play unmute icon, Media Volume check, Bluetooth disconnection, and More Tweaks silence trimming",
+      "4-step diagnostic flow showing tap-to-play unmute icon, Media Volume check, Bluetooth disconnection, and Clip Range silence trimming",
     intro: [
       "Scroll through X or r/whatsapp right after someone drops an audio sticker pack and you will spot the exact same two questions every single day: 'Why is my WhatsApp sound sticker completely silent until I tap it?' and 'Why did the sound cut off after looping three times while the image keeps moving?'",
       "Those behaviors are rarely bugs—they are deliberate chat design choices combined with hidden smartphone audio routing traps. Knowing how WhatsApp handles tap-to-unmute playback, Bluetooth speakers, Media volume channels, and waveform trimming inside SoundStickers Studio makes sure every joke plays loud and sharp.",
@@ -543,7 +543,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     keyTakeaways: [
       "WhatsApp mutes received sound stickers by default to prevent surprise noise in quiet spaces—recipients must tap the speaker icon to play (usually up to ~3 loops).",
       "Audio plays strictly through your Media Volume slider, never Ringer/Notification volume, and paired Bluetooth headphones silently intercept sound.",
-      "Cutting quiet lead-in pauses inside Step 3's More Tweaks waveform ensures punchlines hit cleanly inside every short replay loop.",
+      "Cutting quiet lead-in pauses inside the Clip Range waveform ensures punchlines hit cleanly inside every short replay loop.",
     ],
     sections: [
       {
@@ -594,7 +594,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
             [
               "Sound plays only after long pause or cuts word off",
               "Trailing silence not trimmed before export",
-              "Tighten Audio Start & Audio End sliders inside More Tweaks",
+              "Tighten Start & End sliders inside Clip Range",
             ],
           ],
         },
@@ -603,26 +603,26 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
         id: "trim-silence-tutorial",
         heading: "How to Trim Dead Air & Boost Quiet Voice Recordings in Studio",
         paragraphs: [
-          "Before exporting any sticker for friends, inspect the visual waveform bars in Step 3 so zero wasted milliseconds slow down your replay loop.",
+          "Before exporting any sticker for friends, inspect the visual waveform bars inside Clip Range so zero wasted milliseconds slow down your replay loop.",
         ],
         numberedSteps: [
-          "Record your voice or choose a sound in Step 2, then switch cleanly to Style (Step 3).",
-          "Click More Tweaks (Trim, Waveform, Caption, Volume, Crop) to reveal the live WaveformTrim visualizer.",
-          "Slide Audio Start (s) right up to the very first tall audio peak bar so quiet microphone click/breath lead-in disappears, and adjust Audio End (s) right after the punchline finishes.",
-          "If your phone microphone captured quiet speech, slide Volume Boost toward 140%–175% and verify crisp loudness inside Synchronized Preview before exporting.",
+          "Record your voice under Record voice or pick a preset in Soundboard SFX, then scroll directly below the cropper to Clip Range.",
+          "Inspect the live WaveformTrim visualizer showing real-time audio peaks alongside Start and End sliders.",
+          "Slide Start right up to the very first tall audio peak bar so quiet microphone click/breath lead-in disappears, and adjust End right after the punchline finishes.",
+          "If your phone microphone captured quiet speech, click Vol/Speed, slide Volume Boost toward 140%–175%, and verify crisp loudness with Preview clip before exporting.",
         ],
         tip: {
           title: "Never Send Untested Voice Recordings to Big Groups",
-          body: "Always hit Play once inside Synchronized Preview after boosting volume or trimming! Checking how 1.5s vs. 3.0s feels on repeat ensures your punchline lands cleanly across all three WhatsApp chat loops.",
+          body: "Always hit Preview clip once after boosting volume or trimming! Checking how 1.5s vs. 3.0s feels on repeat ensures your punchline lands cleanly across all three WhatsApp chat loops.",
         },
       },
       {
         id: "legacy-strip-warning",
-        heading: "Why Legacy Sticker Apps Strip Audio When Re-Importing Packs",
+        heading: "Why Legacy Sticker Apps Discard Audio When Re-Importing Packs",
         paragraphs: [
           "Another frequent mystery shared on Reddit occurs when someone takes a working sound sticker file, imports it through a years-old static sticker maker utility, and gets a muted sticker in chat. Legacy importers only understand standard silent WebP images or silent animated WebP loops and discard extra audio payloads.",
           "Keeping the universal 512×512 sticker.mp4 alongside sticker.webp and 48 kHz audio.ogg from SoundStickers Studio gives you a clean, audio-guaranteed backup whenever legacy mobile apps interfere.",
-          "If a friend asks why your audio sounds so punchy and clear on every single loop, tell them the secret: trimming away dead lead-in milliseconds on the waveform inside More Tweaks plus boosting voice gain smoothly ensures all three WhatsApp cycles replay at crisp full impact.",
+          "If a friend asks why your audio sounds so punchy and clear on every single loop, tell them the secret: trimming away dead lead-in milliseconds on the waveform inside Clip Range plus boosting voice gain smoothly ensures all three WhatsApp cycles replay at crisp full impact.",
         ],
         bullets: [
           "Avoid re-recording playing stickers through phone screen capture tools, which degrades clarity and doubles compression noise.",
@@ -653,7 +653,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
       },
       {
         q: "Can I make a quiet voice sticker louder inside SoundStickers Studio?",
-        a: "Yes. Open Style (Step 3) → More Tweaks and raise Volume Boost up to 200%, while trimming away silent edges on the interactive waveform.",
+        a: "Yes. Open Vol/Speed inside Clip Range and raise Volume Boost up to 200%, while trimming away silent edges on the interactive waveform.",
       },
       {
         q: "Why do sound stickers lose audio after running through an old third-party pack app?",
@@ -666,7 +666,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     ],
     cta: {
       heading: "Trim & Boost Crisp Audio Stickers in Seconds",
-      body: "Use More Tweaks waveform trimming and up to 200% volume boost in your browser before exporting synchronized MP4, WebP, and OGG files.",
+      body: "Use Clip Range waveform trimming and up to 200% Volume Boost in your browser before exporting synchronized MP4, WebP, and OGG files.",
       primaryLabel: "Open Sound Sticker Studio",
       primaryHref: "/#studio",
       secondaryLabel: "Audio Sync Troubleshooting",
@@ -695,7 +695,7 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     description:
       "Creative guide to producing original, hilarious WhatsApp voice packs using Chipmunk, Deep, and Echo browser DSP filters, expressive captions, and group inside jokes friends favorite instantly.",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-04",
     readTime: "7 min read",
     category: "Audio & Effects",
     image: "/blog/funny-voice-filters-and-comedy-sound-packs-for-friend-groups.svg",
@@ -775,14 +775,14 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
           "Keep recordings lively and energetic—whispering half-heartedly sounds flat after compression, whereas leaning slightly closer to your phone mic and exaggerating emotion translates magically through small speakers.",
         ],
         numberedSteps: [
-          "Pick an expressive photo, pet closeup, or reaction GIF inside Visual (Step 1), using Fill Square (Cover) in Style if you want faces big and readable in chat.",
-          "Open Sound (Step 2) → Record tab, hit Start Recording, deliver your 1.5–3 second catchphrase with energy, and click Stop & Use Voice.",
-          "In Style (Step 3), tap Chipmunk, Deep, or Echo, choose an animation loop (Bounce, Shake, Pulse, Zoom, or Spin), and select 1.5s or 3s duration.",
-          "Expand More Tweaks to tighten the waveform start/end around spoken syllables, add a punchy 2-word Caption (top or bottom), check Synchronized Preview, and hit Build Sound Sticker Bundle.",
+          "Pick an expressive photo, pet closeup, or reaction GIF under Upload a file, keeping Fill Square active if you want faces big and readable in chat.",
+          "Switch to Record voice, hit Start Recording, deliver your 1.5–3 second catchphrase with energy, and click Stop & Use Voice.",
+          "Select Chipmunk, Deep, or Echo inside Clip Range, choose an animation loop under Motion (Bounce, Shake, Pulse, Zoom, or Spin), and tap 1.5s or 3s duration.",
+          "Tighten Start and End handles around spoken syllables, add a punchy 2-word Meme caption (TOP or BOTTOM), click Preview clip, and hit Build Sound Sticker Bundle.",
         ],
         tip: {
           title: "Playback Speed + Filter Combo Trick",
-          body: "Want an extra hyper cartoon rush beyond standard Chipmunk? Open More Tweaks in Step 3 and bump Playback Speed slightly to 1.15×–1.25× while keeping Chipmunk selected!",
+          body: "Want an extra hyper cartoon rush beyond standard Chipmunk? Expand Vol/Speed inside Clip Range and bump Playback Speed slightly to 1.15×–1.25× while keeping Chipmunk selected!",
         },
       },
       {
@@ -820,15 +820,15 @@ export const BLOG_ARTICLES_PACK_B: BlogArticle[] = [
     faqs: [
       {
         q: "What voice changer filters come built into SoundStickers Studio?",
-        a: "Step 3 includes four browser-based Web Audio filters: Normal, Chipmunk, Deep, and Echo—plus Volume Boost and Playback Speed controls inside More Tweaks.",
+        a: "Clip Range includes four browser-based Web Audio filters: Normal, Chipmunk, Deep, and Echo—plus Volume Boost and Playback Speed controls under Vol/Speed.",
       },
       {
         q: "How long can I record my own voice inside the browser studio?",
-        a: "The live microphone recorder captures up to 10.0 seconds cleanly inside browser memory, with waveform start/end sliders to trim any clip between 0.4s and 10s.",
+        a: "The live microphone recorder captures up to 10.0 seconds cleanly inside browser memory, with waveform Start and End sliders to trim any clip between 0.4s and 10s.",
       },
       {
         q: "Can I mix voice filters with still photos instead of recording video?",
-        a: "Yes. Pair your mic recording and Chipmunk/Deep/Echo filter with any PNG or JPG and add Bounce, Shake, Pulse, Zoom, or Spin motion in Step 3.",
+        a: "Yes. Pair your mic recording and Chipmunk, Deep, or Echo filter with any PNG or JPG and add Bounce, Shake, Pulse, Zoom, or Spin under Motion.",
       },
       {
         q: "Does recording my voice send audio to external cloud servers?",

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="t10 d10">
+  <title id="t10">5-Second vs 10-Second Sound Sticker Bitrate and Format Budgets</title>
+  <desc id="d10">Comparison diagram showing why 0.8-4.5s clips excel in Animated WebP (12-10 FPS) while 5-10s voice reactions shine in H.264 MP4 paired with 48 kHz Opus OGG.</desc>
+  <defs><style>.label{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#17172D}.muted{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#475569}</style></defs>
+  <rect width="880" height="420" rx="20" fill="#FFFDF8"/>
+  <rect x="16" y="16" width="848" height="388" rx="16" fill="#FFF9EC" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="200" y="34" width="480" height="32" rx="16" fill="#3155E8" stroke="#17172D" stroke-width="2"/>
+  <text x="440" y="55" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="13" font-weight="800">48 KHZ OPUS AUDIO (~4–7 KB/S) VS ANIMATED FRAME SIZE</text>
+  <text x="440" y="96" text-anchor="middle" class="label" font-size="21" font-weight="800">Choosing 1.5s–5s Punchlines vs. Up-to-10s Voice Reactions</text>
+
+  <rect x="48" y="130" width="366" height="218" rx="16" fill="#A8E6C2" stroke="#17172D" stroke-width="2.5"/>
+  <text x="68" y="166" class="label" font-size="16" font-weight="800">Fast Meme Lane (1.0s – 4.5s)</text>
+  <text x="68" y="198" class="label" font-size="12" font-weight="700">• Target Clips: SFX, punchlines, GIF loops</text>
+  <text x="68" y="226" class="muted" font-size="12">• WebP keeps top 12 FPS (Q55) sharpness</text>
+  <text x="68" y="252" class="muted" font-size="12">• Quick buttons: 1.5s &amp; 3s in Clip Range</text>
+  <text x="68" y="278" class="muted" font-size="12">• Compresses cleanly well under 950 KB</text>
+  <text x="68" y="318" class="label" font-size="11" font-weight="800">Best for dual Animated WebP + MP4 sharing</text>
+
+  <rect x="466" y="130" width="366" height="218" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <text x="486" y="166" class="label" font-size="16" font-weight="800">Full Voice Lane (5.0s – 10.0s)</text>
+  <text x="486" y="198" class="label" font-size="12" font-weight="700">• Target Clips: Singing, dialogue, roasts</text>
+  <text x="486" y="226" class="muted" font-size="12">• 10s Opus OGG audio takes &lt; 75 KB</text>
+  <text x="486" y="252" class="muted" font-size="12">• Quick buttons: 5s &amp; 10s in Clip Range</text>
+  <text x="486" y="278" class="muted" font-size="12">• H.264 MP4 handles long motion smoothly</text>
+  <text x="486" y="318" class="label" font-size="11" font-weight="800">Best with still PNG Motion or MP4 share</text>
+
+  <text x="440" y="386" text-anchor="middle" class="muted" font-size="12" font-weight="600">www.whatsappsoundstickers.com — Sticker Timing &amp; Bitrate Math</text>
+</svg>

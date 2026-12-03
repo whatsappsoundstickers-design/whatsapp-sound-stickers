@@ -302,7 +302,7 @@ export function SynchronizedPreview({
               Preview updates live here
             </p>
             <p className="mt-1 max-w-[190px] text-[11px] text-slate-400">
-              Drop an image, GIF, or clip in Step 1
+              Upload a photo, GIF, clip, or audio above
             </p>
           </div>
         )}

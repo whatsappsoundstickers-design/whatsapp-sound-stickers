@@ -6,7 +6,7 @@ import { FAQ_ITEMS, type FaqCategory } from "@/lib/seo/content-data";
 export const metadata: Metadata = {
   title: "FAQ — WhatsApp Sound Stickers",
   description:
-    "Frequently asked questions covering browser sticker creation, 5s vs 10s audio timing, 950 KB adaptive WebP compression, iPhone/Android sharing, privacy, and synthesized audio.",
+    "Answers on browser sound sticker creation, 5s vs 10s timing, 950 KB adaptive WebP compression, iPhone/Android sharing, and local privacy.",
   alternates: { canonical: "/faq" },
 };
 

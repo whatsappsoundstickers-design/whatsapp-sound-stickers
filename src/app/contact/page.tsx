@@ -146,21 +146,36 @@ export default function ContactPage() {
 
       <section className="space-y-2.5 pt-2">
         <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-          Privacy, Consent &amp; Data Access Inquiries
+          How Inquiries Are Reviewed &amp; Handled
         </h2>
         <p>
-          All local sticker creation happens strictly in browser memory, so we
-          never hold copies of your private images, GIFs, or microphone audio.
-          For questions regarding temporary form records or Cookie/Consent Mode
-          preferences, review our{" "}
+          Every ticket submitted through the form receives a structured
+          reference identifier (for example, <code>MSG-YYYYMMDD-XXXXXX</code>) and
+          is triaged by category so urgent copyright takedowns, privacy
+          deletion requests, and browser regression reports are not lost in
+          unfiltered inbox threads.
+        </p>
+        <p>
+          To keep spam automation off our support queues without tracking users,
+          submissions apply basic per-IP hourly rate limiting and schema checks.
+          Once your inquiry is resolved, contact ticket entries expire
+          automatically within 90 days—or earlier whenever you ask us to purge a
+          record immediately.
+        </p>
+        <p>
+          For full details on local media handling, browser storage keys, or
+          privacy rights, see our{" "}
           <Link
             href="/privacy-policy"
             className="font-bold text-[#3155E8] underline"
           >
             Privacy Policy
           </Link>{" "}
-          or select <strong>Privacy / GDPR / Data Deletion Request</strong>{" "}
-          above.
+          and{" "}
+          <Link href="/terms" className="font-bold text-[#3155E8] underline">
+            Terms of Service
+          </Link>
+          .
         </p>
       </section>
     </EditorialPage>

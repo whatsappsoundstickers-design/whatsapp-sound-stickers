@@ -10,7 +10,6 @@ import {
   computeContentFingerprint,
   validateBinarySignature,
   validateTextMetadata,
-  verifyTurnstileToken,
 } from "@/lib/moderation/validate";
 import {
   checkRateLimit,
@@ -57,14 +56,6 @@ export async function POST(req: NextRequest) {
             "Explicit consent to publish to the public WhatsApp Channel is required.",
         },
         { status: 400 }
-      );
-    }
-
-    const turnstileToken = form.get("turnstileToken") as string | null;
-    if (!(await verifyTurnstileToken(turnstileToken, ip))) {
-      return NextResponse.json(
-        { error: "Turnstile verification failed." },
-        { status: 403 }
       );
     }
 
