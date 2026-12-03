@@ -77,7 +77,15 @@ export function ExportDeliveryStep({
   const [caps, setCaps] = useState<DeviceCapabilityReport | null>(null);
   const [showSendDrawer, setShowSendDrawer] = useState(false);
   const [showChannelModal, setShowChannelModal] = useState(false);
-  const [channelWorkerOnline, setChannelWorkerOnline] = useState(false);
+  const [channelStatus, setChannelStatus] = useState<{
+    configured: boolean;
+    workerOnline: boolean;
+    channelUrl: string | null;
+  }>({
+    configured: false,
+    workerOnline: false,
+    channelUrl: null,
+  });
   const [showExtraFiles, setShowExtraFiles] = useState(false);
   const [shareLog, setShareLog] = useState<ShareExperimentResult | null>(null);
 
@@ -95,13 +103,25 @@ export function ExportDeliveryStep({
       try {
         const res = await fetch("/api/channel/status", { cache: "no-store" });
         const json = (await res.json().catch(() => ({}))) as {
+          configured?: boolean;
           workerOnline?: boolean;
+          channelUrl?: string | null;
         };
         if (active) {
-          setChannelWorkerOnline(Boolean(json.workerOnline));
+          setChannelStatus({
+            configured: Boolean(json.configured),
+            workerOnline: Boolean(json.workerOnline),
+            channelUrl: json.channelUrl ?? null,
+          });
         }
       } catch {
-        if (active) setChannelWorkerOnline(false);
+        if (active) {
+          setChannelStatus({
+            configured: false,
+            workerOnline: false,
+            channelUrl: null,
+          });
+        }
       }
     })();
     return () => {
@@ -392,14 +412,29 @@ export function ExportDeliveryStep({
             </button>
           </div>
 
-          {channelWorkerOnline && (
+          {(channelStatus.configured || channelStatus.workerOnline) && (
             <button
               type="button"
               onClick={() => setShowChannelModal(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100"
+              className={`flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-colors ${
+                channelStatus.workerOnline
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+                  : "border-amber-200 bg-amber-50/80 text-amber-950 hover:bg-amber-100"
+              }`}
             >
-              <Radio className="h-4 w-4 text-emerald-700" />
-              Post to WhatsApp Channel & Forward
+              <Radio
+                className={`h-4 w-4 ${
+                  channelStatus.workerOnline
+                    ? "text-emerald-700"
+                    : "text-amber-700"
+                }`}
+              />
+              <span>Post to WhatsApp Channel & Forward</span>
+              {!channelStatus.workerOnline && (
+                <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                  Reconnecting
+                </span>
+              )}
             </button>
           )}
 
@@ -496,6 +531,13 @@ export function ExportDeliveryStep({
           bundle={bundle}
           defaultTitle={settings.caption || "My Sound Sticker"}
           defaultEmojis={settings.emojis}
+          onStatusUpdate={(nextStatus) =>
+            setChannelStatus({
+              configured: nextStatus.configured,
+              workerOnline: nextStatus.workerOnline,
+              channelUrl: nextStatus.channelUrl,
+            })
+          }
           onClose={() => setShowChannelModal(false)}
         />
       )}

@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Loader2,
   Radio,
+  RefreshCw,
   Send,
   X,
 } from "lucide-react";
@@ -21,27 +25,62 @@ interface ChannelPublishModalProps {
   bundle: ExportBundle;
   defaultTitle: string;
   defaultEmojis: string[];
+  onStatusUpdate?: (status: {
+    configured: boolean;
+    workerOnline: boolean;
+    channelUrl: string | null;
+  }) => void;
   onClose: () => void;
 }
 
 interface ChannelStatusResponse {
   configured: boolean;
   workerOnline: boolean;
+  sessionStatus?: string;
   channelUrl: string | null;
   channelName: string;
   message: string;
+}
+
+function sanitizeDefaultTitle(raw: string): string {
+  const cleaned = raw.trim().slice(0, 60);
+  if (
+    cleaned.length < 2 ||
+    /(https?:\/\/|www\.|\.com\/|\.net\/|\.org\/|t\.me\/|bit\.ly)/i.test(cleaned)
+  ) {
+    return "My Sound Sticker";
+  }
+  return cleaned;
+}
+
+async function fetchChannelStatusResponse(): Promise<ChannelStatusResponse> {
+  try {
+    const res = await fetch("/api/channel/status", { cache: "no-store" });
+    return (await res.json()) as ChannelStatusResponse;
+  } catch {
+    return {
+      configured: false,
+      workerOnline: false,
+      channelUrl: null,
+      channelName: "WhatsApp Sound Stickers Channel",
+      message: "Unable to check Channel publisher status.",
+    };
+  }
 }
 
 export function ChannelPublishModal({
   bundle,
   defaultTitle,
   defaultEmojis,
+  onStatusUpdate,
   onClose,
 }: ChannelPublishModalProps) {
   const [statusInfo, setStatusInfo] = useState<ChannelStatusResponse | null>(
     null
   );
-  const [title, setTitle] = useState(defaultTitle || "Sound Sticker");
+  const [refreshingStatus, setRefreshingStatus] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [title, setTitle] = useState(() => sanitizeDefaultTitle(defaultTitle));
   const [category, setCategory] = useState("Memes");
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -49,6 +88,10 @@ export function ChannelPublishModal({
   const [queued, setQueued] = useState<ChannelPublishRecord | null>(null);
   const [published, setPublished] = useState<ChannelPublishRecord | null>(null);
   const queuedJobId = queued?.jobId;
+  const onStatusUpdateRef = useRef(onStatusUpdate);
+  useEffect(() => {
+    onStatusUpdateRef.current = onStatusUpdate;
+  }, [onStatusUpdate]);
 
   useEffect(() => {
     if (!queuedJobId) return;
@@ -95,29 +138,50 @@ export function ChannelPublishModal({
     };
   }, [queuedJobId]);
 
+  const applyStatusUpdate = (json: ChannelStatusResponse) => {
+    setStatusInfo(json);
+    onStatusUpdateRef.current?.({
+      configured: Boolean(json.configured),
+      workerOnline: Boolean(json.workerOnline),
+      channelUrl: json.channelUrl ?? null,
+    });
+  };
+
   useEffect(() => {
     let active = true;
-    void (async () => {
-      try {
-        const res = await fetch("/api/channel/status", { cache: "no-store" });
-        const json = (await res.json()) as ChannelStatusResponse;
-        if (active) setStatusInfo(json);
-      } catch {
-        if (active) {
-          setStatusInfo({
-            configured: false,
-            workerOnline: false,
-            channelUrl: null,
-            channelName: "WhatsApp Sound Stickers Channel",
-            message: "Unable to check Channel publisher status.",
-          });
-        }
-      }
-    })();
+    void fetchChannelStatusResponse().then((json) => {
+      if (!active) return;
+      setStatusInfo(json);
+      onStatusUpdateRef.current?.({
+        configured: Boolean(json.configured),
+        workerOnline: Boolean(json.workerOnline),
+        channelUrl: json.channelUrl ?? null,
+      });
+    });
     return () => {
       active = false;
     };
   }, []);
+
+  const handleRefreshStatus = async () => {
+    setRefreshingStatus(true);
+    try {
+      const json = await fetchChannelStatusResponse();
+      applyStatusUpdate(json);
+    } finally {
+      setRefreshingStatus(false);
+    }
+  };
+
+  const handleCopyChannelUrl = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Ignore clipboard failures in restricted contexts
+    }
+  };
 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,6 +216,9 @@ export function ChannelPublishModal({
         error?: string;
       };
       if (!res.ok) {
+        if (res.status === 503) {
+          void fetchChannelStatusResponse().then(applyStatusUpdate);
+        }
         throw new Error(json.error || `Publish failed (HTTP ${res.status})`);
       }
       if (json.state === "queued" && json.jobId) {
@@ -170,14 +237,17 @@ export function ChannelPublishModal({
     }
   };
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Post to WhatsApp Channel and Forward"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17172D]/65 p-4 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-[#17172D]/65 p-4 backdrop-blur-xs"
     >
-      <div className="neo-card relative w-full max-w-lg bg-[#FFF9EC] p-5 sm:p-6">
+      <div className="neo-card relative max-h-[90vh] w-full max-w-lg overflow-y-auto bg-[#FFF9EC] p-5 sm:p-6">
         <button
           type="button"
           onClick={onClose}
@@ -209,48 +279,111 @@ export function ChannelPublishModal({
               Checking Channel worker status...
             </span>
           ) : (
-            <div className="flex items-start gap-2">
-              {statusInfo.workerOnline ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#075E54]" />
-              ) : (
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F45C9A]" />
-              )}
-              <div>
-                <p className="font-extrabold text-[#17172D]">
-                  {statusInfo.channelName} —{" "}
-                  {statusInfo.workerOnline ? "Online" : "Offline / Unconfigured"}
-                </p>
-                <p className="mt-0.5 text-[#17172D]/75">{statusInfo.message}</p>
+            <div className="space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2">
+                  {statusInfo.workerOnline ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#075E54]" />
+                  ) : (
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
+                  )}
+                  <div>
+                    <p className="font-extrabold text-[#17172D]">
+                      {statusInfo.channelName} —{" "}
+                      {statusInfo.workerOnline
+                        ? "Online"
+                        : statusInfo.configured
+                          ? "Reconnecting / Offline"
+                          : "Not Configured"}
+                    </p>
+                    <p className="mt-0.5 text-[#17172D]/75">
+                      {statusInfo.message}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshStatus()}
+                  disabled={refreshingStatus}
+                  aria-label="Refresh Channel worker status"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#17172D]/20 bg-[#FFF9EC] px-2 py-1 text-[11px] font-bold text-[#17172D] hover:bg-[#FFE8A3]"
+                >
+                  <RefreshCw
+                    className={`h-3 w-3 ${refreshingStatus ? "animate-spin" : ""}`}
+                  />
+                  Refresh
+                </button>
               </div>
+
+              {!statusInfo.workerOnline && statusInfo.channelUrl && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#17172D]/10 pt-2">
+                  <span className="text-[11px] font-semibold text-[#17172D]/75">
+                    You can still browse and forward existing sound stickers in our WhatsApp Channel:
+                  </span>
+                  <a
+                    href={statusInfo.channelUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#17172D] bg-[#25D366] px-3 py-1.5 text-[11px] font-extrabold text-[#17172D] hover:bg-[#1fc15b]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Open Official WhatsApp Channel
+                  </a>
+                </div>
+              )}
             </div>
           )}
         </div>
 
         {published ? (
-          <div className="mt-4 space-y-3 rounded-2xl border-2 border-[#17172D] bg-[#A8E6C2]/50 p-4 text-center">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-[#075E54]" />
-            <p className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
-              {published.alreadyPublished
-                ? "Sticker Already in Channel!"
-                : "Posted to WhatsApp Channel!"}
-            </p>
-            <p className="text-xs font-semibold text-[#17172D]/85">
-              Open our WhatsApp Channel — your sticker is at the bottom of the
-              feed. Tap <strong>Forward</strong> on it to send with sound to
-              any chat or Favorites.
-            </p>
-            {getForwardTargetUrl(published) && (
-              <a
-                href={getForwardTargetUrl(published)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="neo-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm text-[#17172D]"
-              >
-                <ExternalLink className="h-4 w-4" />
-                Open in Channel & Forward
-              </a>
-            )}
-          </div>
+          (() => {
+            const forwardUrl = getForwardTargetUrl(published);
+            return (
+              <div className="mt-4 space-y-3 rounded-2xl border-2 border-[#17172D] bg-[#A8E6C2]/50 p-4 text-center">
+                <CheckCircle2 className="mx-auto h-10 w-10 text-[#075E54]" />
+                <p className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
+                  {published.alreadyPublished
+                    ? "Sticker Already in Channel!"
+                    : "Posted to WhatsApp Channel!"}
+                </p>
+                <p className="text-xs font-semibold text-[#17172D]/85">
+                  Open our WhatsApp Channel — your sticker is at the bottom of
+                  the feed. Tap <strong>Forward</strong> on it to send with
+                  sound to any chat or Favorites.
+                </p>
+                {forwardUrl && (
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <a
+                      href={forwardUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="neo-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm text-[#17172D]"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      Open in Channel & Forward
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyChannelUrl(forwardUrl)}
+                      className="neo-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs text-[#17172D]"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#075E54]" />
+                          Copied Link
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          Copy Channel Link
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })()
         ) : queued ? (
           <div className="mt-4 space-y-3 rounded-2xl border-2 border-[#17172D] bg-[#FFD43B]/35 p-4 text-center">
             <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#17172D]" />
@@ -336,7 +469,7 @@ export function ChannelPublishModal({
               <button
                 type="submit"
                 disabled={submitting || !statusInfo?.workerOnline}
-                className="neo-btn inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-xs text-[#17172D]"
+                className="neo-btn inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-xs text-[#17172D] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting ? (
                   <>
@@ -356,4 +489,7 @@ export function ChannelPublishModal({
       </div>
     </div>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(modalContent, document.body);
 }

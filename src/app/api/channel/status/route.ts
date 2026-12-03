@@ -153,17 +153,28 @@ export async function GET(req: NextRequest) {
 
     const data = (await res.json()) as {
       whatsappConnected?: boolean;
+      sessionStatus?: string;
+      hasQr?: boolean;
+      lastStatusDetail?: string;
       channelUrl?: string;
     };
+
+    const offlineMessage =
+      data.sessionStatus === "qr_ready"
+        ? "Worker reachable, awaiting operator WhatsApp Linked Devices QR link."
+        : typeof data.lastStatusDetail === "string" && data.lastStatusDetail.trim()
+          ? data.lastStatusDetail.trim()
+          : "Worker reachable, but operator WhatsApp session is not connected yet.";
 
     return NextResponse.json({
       configured: true,
       workerOnline: Boolean(data.whatsappConnected),
+      ...(data.sessionStatus ? { sessionStatus: data.sessionStatus } : {}),
       channelUrl: data.channelUrl || cfg.channelUrl || null,
       channelName: cfg.channelName,
       message: data.whatsappConnected
         ? "Operator WhatsApp Channel publisher is online."
-        : "Worker reachable, but operator WhatsApp session is not connected yet.",
+        : offlineMessage,
     });
   } catch (err) {
     return NextResponse.json({
