@@ -311,7 +311,7 @@ test("Site config, guides library, and FAQ meet canonical & editorial quality ch
   assert.equal(SITE_CONFIG.email, "whatsappsoundstickers@gmail.com");
 
   const forbiddenEditorial =
-    /\b(?:youtube|youtu\.be|tiktok|instagram|y2mate|yt-dlp|nsfw|porn|casino|pirat(?:e|ed|ing|cy)|offline|modded)\b/i;
+    /\b(?:youtube|youtu\.be|tiktok|instagram|facebook|spotify|y2mate|yt-dlp|nsfw|porn|casino|pirat(?:e|ed|ing|cy)|offline|modded)\b/i;
   const staleUiLabels =
     /\b(?:Step\s+[1-5]|More\s+Tweaks|ready-made\s+sample|four\s+built-in\s+sample\s+cards|Huh\?\!\s*Cat|Comedy\s+Drum|Bruh\s+Moment|GG\s+Level\s+Up)\b/i;
 
