@@ -18,6 +18,17 @@ const VALID_ADSENSE_CLIENT_ID = /^ca-pub-\d{10,20}$/.test(RAW_ADSENSE_ID)
   ? RAW_ADSENSE_ID
   : null;
 
+const SYNC_LOCALE_ATTR_SCRIPT = `
+try {
+  var p = window.location.pathname.split('/')[1];
+  var langs = ['es','pt','ta','si','hi','ar'];
+  if (langs.indexOf(p) !== -1) {
+    document.documentElement.lang = p;
+    document.documentElement.dir = p === 'ar' ? 'rtl' : 'ltr';
+  }
+} catch (e) {}
+`.trim();
+
 const CONSENT_MODE_INIT_SCRIPT = `
 window.dataLayer = window.dataLayer || [];
 function gtag(){window.dataLayer.push(arguments);}
@@ -89,6 +100,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: SYNC_LOCALE_ATTR_SCRIPT }}
+        />
         <script
           dangerouslySetInnerHTML={{ __html: CONSENT_MODE_INIT_SCRIPT }}
         />

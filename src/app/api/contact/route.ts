@@ -6,6 +6,7 @@ import {
   redisCommand,
 } from "@/lib/storage/redis";
 import { verifyTurnstileToken } from "@/lib/moderation/validate";
+import { SITE_CONFIG } from "@/lib/seo/site-config";
 
 const ALLOWED_TOPICS = new Set([
   "general",
@@ -97,7 +98,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Too many contact requests from this IP. Please wait an hour or email hello@whatsappsoundstickers.com directly.",
+            `Too many contact requests from this IP. Please wait an hour or email ${SITE_CONFIG.email} directly.`,
         },
         { status: 429 }
       );
@@ -222,7 +223,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Online form inbox is temporarily unavailable. Please email hello@whatsappsoundstickers.com directly.",
+            `Online form inbox is temporarily unavailable. Please email ${SITE_CONFIG.email} directly.`,
         },
         { status: 503 }
       );
@@ -237,7 +238,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "Failed to submit message. Please try again or email hello@whatsappsoundstickers.com.",
+          `Failed to submit message. Please try again or email ${SITE_CONFIG.email}.`,
       },
       { status: 500 }
     );

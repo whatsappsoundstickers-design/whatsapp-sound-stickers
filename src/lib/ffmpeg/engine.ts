@@ -43,16 +43,16 @@ function getCdnBases(): Array<{ label: string; baseUrl: string }> {
   }
   list.push(
     {
-      label: "jsDelivr CDN",
+      label: "Local /ffmpeg",
+      baseUrl: "/ffmpeg",
+    },
+    {
+      label: "jsDelivr fallback CDN",
       baseUrl: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm",
     },
     {
-      label: "unpkg CDN",
+      label: "unpkg fallback CDN",
       baseUrl: "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm",
-    },
-    {
-      label: "Local /ffmpeg fallback",
-      baseUrl: "/ffmpeg",
     }
   );
   return list;

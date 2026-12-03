@@ -33,9 +33,12 @@ export default function PrivacyPolicyPage() {
         Images, GIFs, videos, audio clips, and microphone recordings selected in
         the Sticker Studio are decoded and encoded locally inside your browser
         using HTML5 Canvas, Web Audio API, MediaRecorder, and single-threaded
-        FFmpeg WebAssembly. We do not automatically upload, inspect, or store
-        your private creations on any remote server, and there is no public user
-        gallery storing private uploads.
+        FFmpeg WebAssembly. WebAssembly runtime files load primarily from our own
+        same-origin <code>/ffmpeg/</code> directory (falling back to public JS
+        CDNs such as jsDelivr or unpkg only if local assets fail to fetch). We do
+        not automatically upload, inspect, or store your private creations on
+        any remote server, and there is no public user gallery storing private
+        uploads.
       </p>
 
       <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
@@ -153,14 +156,17 @@ export default function PrivacyPolicyPage() {
         5. Google Consent Mode v2 &amp; EEA / UK / Swiss Visitors
       </h2>
       <p>
-        We implement Google Consent Mode v2 so that <code>ad_storage</code>,{" "}
-        <code>ad_user_data</code>, <code>ad_personalization</code>, and{" "}
-        <code>analytics_storage</code> default to <code>denied</code> until you
-        choose your preferences. When advertising is served to visitors in the
-        European Economic Area (EEA), the United Kingdom, or Switzerland, we
-        align consent collection with Google&apos;s EU User Consent Policy and
-        a Google-certified IAB Transparency and Consent Framework (TCF) dialog.
-        You can review or update local preferences via our{" "}
+        We configure Google Consent Mode v2 directly inside our document header
+        so that <code>ad_storage</code>, <code>ad_user_data</code>,{" "}
+        <code>ad_personalization</code>, and <code>analytics_storage</code>{" "}
+        default to <code>denied</code> globally and explicitly across EEA, UK,
+        and Swiss regions before any third-party tags activate. Until ad units
+        are enabled post-approval, no AdSense advertising cookies are active on
+        this website. Once advertising is enabled for visitors in the EEA, UK,
+        or Switzerland, Google&apos;s Privacy &amp; Messaging IAB TCF
+        Consent Management Platform will manage partner consent alongside your
+        browser preferences. You can review or update local preferences anytime
+        via our{" "}
         <Link
           href="/cookie-policy"
           className="font-bold text-[#3155E8] underline"

@@ -285,6 +285,8 @@ test("Multi-language dictionaries, unprefixed en path, and Arabic RTL metadata",
     assert.ok(dict.consentTitle.length > 3);
     assert.ok(dict.consentEssential.length > 2);
     assert.ok(dict.consentAcceptAll.length > 2);
+    assert.ok(dict.specsTitle.length > 5);
+    assert.ok(dict.guidesTitle.length > 5);
     assert.ok(!/poc/i.test(dict.navPoc));
     assert.ok(!/poc/i.test(dict.compatPocBtn));
   }
@@ -294,6 +296,7 @@ test("Site config, guides library, and FAQ meet canonical & editorial quality ch
   assert.ok(!/creater/i.test(SITE_CONFIG.brandName));
   assert.ok(!SITE_CONFIG.url.endsWith("/"));
   assert.notEqual(SITE_CONFIG.url, "https://whatsappsoundstickers.com");
+  assert.equal(SITE_CONFIG.email, "whatsappsoundstickers@gmail.com");
 
   const forbiddenEditorial =
     /\b(?:youtube|youtu\.be|tiktok|instagram|y2mate|yt-dlp|nsfw|porn|casino|pirat(?:e|ed|ing|cy)|offline)\b/i;

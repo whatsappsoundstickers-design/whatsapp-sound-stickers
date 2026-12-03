@@ -76,6 +76,15 @@ export interface UiDictionary {
   consentDesc: string;
   consentEssential: string;
   consentAcceptAll: string;
+  specsBadge: string;
+  specsTitle: string;
+  specsFullRefBtn: string;
+  guidesBadge: string;
+  guidesTitle: string;
+  guidesBrowseAll: string;
+  guidesReadBtn: string;
+  faqViewAllBtn: string;
+  faqAskBtn: string;
 }
 
 const EN_DICT: UiDictionary = {
@@ -223,6 +232,15 @@ const EN_DICT: UiDictionary = {
     "Your sticker media stays locally inside your browser. We use essential storage and Google Consent Mode v2 for optional analytics and advertising.",
   consentEssential: "Essential Only",
   consentAcceptAll: "Accept All",
+  specsBadge: "FORMAT & CODEC SPECIFICATIONS",
+  specsTitle: "Supported Formats, Timing Limits & Output Bundle",
+  specsFullRefBtn: "Full Codec Reference",
+  guidesBadge: "CREATOR KNOWLEDGE BASE",
+  guidesTitle: "Guides, Compression Tips & Troubleshooting",
+  guidesBrowseAll: "Browse All Guides",
+  guidesReadBtn: "Read Guide",
+  faqViewAllBtn: "Read Full FAQ & Troubleshooting",
+  faqAskBtn: "Ask a Question",
 };
 
 const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
@@ -372,6 +390,15 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "Tus archivos de sticker se procesan localmente en tu navegador. Usamos almacenamiento esencial y Google Consent Mode v2 para analítica y anuncios opcionales.",
     consentEssential: "Solo Esenciales",
     consentAcceptAll: "Aceptar Todo",
+    specsBadge: "FORMATOS Y CÓDECS",
+    specsTitle: "Formatos Compatibles, Límites de Duración y Exportación",
+    specsFullRefBtn: "Referencia Completa de Códecs",
+    guidesBadge: "BASE DE CONOCIMIENTO",
+    guidesTitle: "Guías, Compresión WebP y Solución de Problemas",
+    guidesBrowseAll: "Ver Todas las Guías",
+    guidesReadBtn: "Leer Guía",
+    faqViewAllBtn: "Ver Preguntas y Soluciones",
+    faqAskBtn: "Hacer una Pregunta",
   },
   pt: {
     metaTitle: "Figurinhas com Som para WhatsApp | Faça Elas Falarem.",
@@ -518,6 +545,15 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "Suas figurinhas são processadas localmente no navegador. Usamos armazenamento essencial e Google Consent Mode v2 para análises e anúncios opcionais.",
     consentEssential: "Apenas Essenciais",
     consentAcceptAll: "Aceitar Tudo",
+    specsBadge: "ESPECIFICAÇÕES DE FORMATO",
+    specsTitle: "Formatos Suportados, Limites e Pacote de Saída",
+    specsFullRefBtn: "Referência Completa de Codecs",
+    guidesBadge: "GUIA DO CRIADOR",
+    guidesTitle: "Tutoriais, Compressão WebP e Soluções",
+    guidesBrowseAll: "Ver Todos os Guias",
+    guidesReadBtn: "Ler Guia",
+    faqViewAllBtn: "Ver FAQ Completo e Ajuda",
+    faqAskBtn: "Enviar Dúvida",
   },
   ta: {
     metaTitle: "WhatsApp ஒலி ஸ்டிக்கர்கள் | உங்கள் ஸ்டிக்கர்களைப் பேச வைக்கவும்.",
@@ -664,6 +700,15 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "உங்கள் ஸ்டிக்கர் கோப்புகள் உலாவியிலேயே உள்ளூரில் செயலாக்கப்படுகின்றன. அத்தியாவசிய சேமிப்பு மற்றும் விருப்ப விளம்பரங்களுக்கு Google Consent Mode v2 பயன்படுத்துகிறோம்.",
     consentEssential: "அத்தியாவசியம் மட்டும்",
     consentAcceptAll: "அனைத்தையும் ஏற்கவும்",
+    specsBadge: "வடிவம் & கோடெக் விவரங்கள்",
+    specsTitle: "ஆதரிக்கப்படும் கோப்புகள், நேர வரம்பு & வெளியீடு",
+    specsFullRefBtn: "முழு கோடெக் வழிகாட்டி",
+    guidesBadge: "படைப்பாளி வழிகாட்டிகள்",
+    guidesTitle: "வழிகாட்டிகள், WebP சுருக்கம் & தீர்வுகள்",
+    guidesBrowseAll: "அனைத்து வழிகாட்டிகள்",
+    guidesReadBtn: "படிக்கவும்",
+    faqViewAllBtn: "முழு கேள்வி-பதில் பார்க்க",
+    faqAskBtn: "கேள்வி கேட்க",
   },
   si: {
     metaTitle: "WhatsApp ශබ්ද ස්ටිකර් | ඔබේ ස්ටිකර් කතා කරවන්න.",
@@ -810,6 +855,15 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "ඔබේ ස්ටිකර් ගොනු බ්‍රව්සරය තුළම සකසනු ලැබේ. අත්‍යවශ්‍ය ගබඩා කිරීම සහ විකල්ප දැන්වීම් සඳහා Google Consent Mode v2 භාවිතා වේ.",
     consentEssential: "අත්‍යවශ්‍ය පමණයි",
     consentAcceptAll: "සියල්ල පිළිගන්න",
+    specsBadge: "ගොනු ආකෘති සහ කාල සීමා",
+    specsTitle: "සහාය දක්වන ආකෘති, සීමාවන් සහ ප්‍රතිදාන ගොනු",
+    specsFullRefBtn: "සම්පූර්ණ Codec මාර්ගෝපදේශය",
+    guidesBadge: "නිර්මාණ මගපෙන්වීම්",
+    guidesTitle: "මාර්ගෝපදේශ, WebP සම්පීඩනය සහ ගැටළු විසඳුම්",
+    guidesBrowseAll: "සියලු මාර්ගෝපදේශ බලන්න",
+    guidesReadBtn: "කියවන්න",
+    faqViewAllBtn: "සම්පූර්ණ ප්‍රශ්න හා පිළිතුරු",
+    faqAskBtn: "ප්‍රශ්නයක් අසන්න",
   },
   hi: {
     metaTitle: "WhatsApp साउंड स्टिकर मेकर | अपने स्टिकर को बोलने दें.",
@@ -956,6 +1010,15 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "आपकी स्टिकर मीडिया फाइलें ब्राउज़र में लोकली प्रोसेस होती हैं। वैकल्पिक विश्लेषण और विज्ञापनों के लिए हम आवश्यक स्टोरेज और Google Consent Mode v2 का उपयोग करते हैं।",
     consentEssential: "केवल आवश्यक",
     consentAcceptAll: "सभी स्वीकार करें",
+    specsBadge: "फॉर्मेट और कोडेक विवरण",
+    specsTitle: "समर्थित मीडिया फॉर्मेट, समय सीमा और एक्सपोर्ट बंडल",
+    specsFullRefBtn: "पूरी कोडेक गाइड देखें",
+    guidesBadge: "क्रिएटर नॉलेज बेस",
+    guidesTitle: "गाइड, WebP कम्प्रेशन और समस्या समाधान",
+    guidesBrowseAll: "सभी गाइड देखें",
+    guidesReadBtn: "गाइड पढ़ें",
+    faqViewAllBtn: "पूरा FAQ और समाधान देखें",
+    faqAskBtn: "सवाल पूछें",
   },
   ar: {
     metaTitle: "ملصقات واتساب بالصوت | اجعل ملصقاتك تتكلم.",
@@ -1102,6 +1165,15 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "تُعالج ملفات الملصقات محلياً داخل متصفحك. نستخدم التخزين الأساسي ووضع الموافقة Google Consent Mode v2 للتحليلات والإعلانات الاختيارية.",
     consentEssential: "الأساسية فقط",
     consentAcceptAll: "قبول الكل",
+    specsBadge: "مواصفات الصيغ والترميز",
+    specsTitle: "الصيغ المدعومة، حدود المدة وحزمة التصدير",
+    specsFullRefBtn: "المرجع الكامل للترميز",
+    guidesBadge: "مكتبة الشروحات",
+    guidesTitle: "أدلة الاستخدام وضغط WebP وحل المشكلات",
+    guidesBrowseAll: "تصفح جميع الشروحات",
+    guidesReadBtn: "اقرأ الدليل",
+    faqViewAllBtn: "عرض كل الأسئلة والحلول",
+    faqAskBtn: "أرسل سؤالاً",
   },
 };
 

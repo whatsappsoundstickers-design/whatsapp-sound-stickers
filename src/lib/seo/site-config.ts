@@ -15,8 +15,8 @@ export const SITE_CONFIG = {
   tagline: "Make Your Stickers Speak.",
   domain: "www.whatsappsoundstickers.com",
   url: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
-  email: "hello@whatsappsoundstickers.com",
-  lastUpdatedIso: "2026-12-02",
+  email: "whatsappsoundstickers@gmail.com",
+  lastUpdatedIso: "2026-12-03",
   description:
     "Independent browser studio for creating WhatsApp sound stickers from images, GIFs, and videos using local FFmpeg WebAssembly and Web Audio synthesis — no account signup required.",
   keywords: [

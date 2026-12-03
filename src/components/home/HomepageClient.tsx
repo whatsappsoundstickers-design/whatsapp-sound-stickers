@@ -189,17 +189,17 @@ export function HomepageClient() {
             <div>
               <span className="sketch-badge gap-1.5 bg-[#A8E6C2] px-3 py-1 text-xs font-extrabold text-[#17172D]">
                 <FileCode2 className="h-3.5 w-3.5" />
-                FORMAT &amp; CODEC SPECIFICATIONS
+                {t.specsBadge}
               </span>
               <h2 className="mt-3 font-[var(--font-display)] text-2xl font-extrabold text-[#17172D] sm:text-3xl">
-                Supported Formats, Timing Limits &amp; Output Bundle
+                {t.specsTitle}
               </h2>
             </div>
             <Link
               href="/blog/supported-image-gif-video-audio-formats-guide"
               className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#3155E8] underline"
             >
-              Full Codec Reference
+              {t.specsFullRefBtn}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -275,17 +275,17 @@ export function HomepageClient() {
             <div>
               <span className="sketch-badge gap-1.5 bg-[#F45C9A] px-3 py-1 text-xs font-extrabold text-white">
                 <BookOpen className="h-3.5 w-3.5" />
-                CREATOR KNOWLEDGE BASE
+                {t.guidesBadge}
               </span>
               <h2 className="mt-3 font-[var(--font-display)] text-2xl font-extrabold text-[#17172D] sm:text-3xl">
-                Guides, Compression Tips &amp; Troubleshooting
+                {t.guidesTitle}
               </h2>
             </div>
             <Link
               href="/blog"
               className="neo-btn inline-flex items-center gap-1.5 rounded-xl bg-[#FFD43B] px-4 py-2 text-xs text-[#17172D]"
             >
-              Browse All {BLOG_ARTICLES.length} Guides
+              {t.guidesBrowseAll} ({BLOG_ARTICLES.length})
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -317,7 +317,7 @@ export function HomepageClient() {
                   href={`/blog/${article.slug}`}
                   className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-[#3155E8] underline"
                 >
-                  Read Guide
+                  {t.guidesReadBtn}
                   <ArrowRight className="h-3 w-3" />
                 </Link>
               </article>
@@ -371,14 +371,14 @@ export function HomepageClient() {
               href="/faq"
               className="neo-btn inline-flex items-center gap-1.5 rounded-xl bg-[#FFD43B] px-4 py-2 text-xs text-[#17172D] sm:text-sm"
             >
-              Read Full FAQ &amp; Troubleshooting
+              {t.faqViewAllBtn}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/contact"
               className="neo-btn inline-flex items-center rounded-xl bg-[#FFF9EC] px-4 py-2 text-xs text-[#17172D] sm:text-sm"
             >
-              Ask a Question
+              {t.faqAskBtn}
             </Link>
           </div>
         </div>

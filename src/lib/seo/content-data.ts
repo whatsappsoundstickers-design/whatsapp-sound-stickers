@@ -111,7 +111,7 @@ export const FAQ_ITEMS: FaqEntry[] = [
     category: "Compatibility & Privacy",
     question: "How do I report a bug, ask a privacy question, or request copyright removal?",
     answer:
-      "Visit our Contact Us page to submit a categorized message (Bug Report, Privacy/GDPR Request, or Copyright/DMCA Removal Request) with an instant reference ticket ID, or email hello@whatsappsoundstickers.com directly.",
+      "Visit our Contact Us page to submit a categorized message (Bug Report, Privacy/GDPR Request, or Copyright/DMCA Removal Request) with an instant reference ticket ID, or email whatsappsoundstickers@gmail.com directly.",
   },
 ];
 
