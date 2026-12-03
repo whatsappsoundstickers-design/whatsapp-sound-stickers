@@ -3,11 +3,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowLeft,
+  ArrowRight,
   Check,
   FileAudio,
   Mic,
   Music,
-  Pause,
   Play,
   Search,
   Square,
@@ -29,6 +30,8 @@ interface SoundStepProps {
   selectedAudio: AudioInput | null;
   selectedPresetId: string | null;
   onSelectAudio: (audio: AudioInput, presetId?: string | null) => void;
+  onBackStep?: () => void;
+  onNextStep?: () => void;
 }
 
 type SoundTab = "library" | "upload" | "record";
@@ -37,6 +40,8 @@ export function SoundStep({
   selectedAudio,
   selectedPresetId,
   onSelectAudio,
+  onBackStep,
+  onNextStep,
 }: SoundStepProps) {
   const { t } = useI18n();
   const [tab, setTab] = useState<SoundTab>("library");
@@ -274,43 +279,38 @@ export function SoundStep({
   };
 
   return (
-    <div id="sounds" className="scroll-mt-24 space-y-3.5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 -rotate-2 items-center justify-center rounded-full border-2 border-[#17172D] bg-[#F45C9A] font-[var(--font-display)] text-sm font-extrabold text-white shadow-[2px_2px_0px_#17172D]">
-            2
-          </span>
-          <h3 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-            {t.step2Title}
-          </h3>
-        </div>
+        <h3 className="font-[var(--font-display)] text-base font-bold text-[#17172D]">
+          {t.step2Title}
+        </h3>
         {selectedAudio && (
-          <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#17172D] bg-[#A8E6C2] px-2.5 py-0.5 text-xs font-extrabold text-[#17172D]">
-            <Check className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#17172D]/10 bg-[#A8E6C2]/55 px-2.5 py-0.5 text-xs font-bold text-[#17172D]">
+            <Check className="h-3.5 w-3.5 text-[#075E54]" />
             {selectedAudio.name}
           </span>
         )}
       </div>
 
-      {/* 3 Playful Tabs */}
+      {/* Segmented Source Tabs */}
       <div
         role="tablist"
         aria-label="Sound source tabs"
-        className="grid grid-cols-3 gap-1.5 rounded-full border-2 border-[#17172D] bg-[#FFF3D6] p-1"
+        className="grid grid-cols-3 gap-1 rounded-xl border border-[#17172D]/10 bg-[#FFF9EC] p-1"
       >
         <button
           role="tab"
           type="button"
           aria-selected={tab === "library"}
           onClick={() => setTab("library")}
-          className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition-colors sm:text-sm ${
+          className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs transition-all sm:text-sm ${
             tab === "library"
-              ? "border-2 border-[#17172D] bg-[#17172D] text-white"
-              : "text-[#17172D] hover:bg-white/60"
+              ? "bg-white font-semibold text-[#17172D] shadow-xs"
+              : "font-medium text-slate-600 hover:text-[#17172D]"
           }`}
         >
           <Music className="h-3.5 w-3.5" />
-          <span>Sounds</span>
+          <span>Soundboard</span>
         </button>
 
         <button
@@ -318,14 +318,14 @@ export function SoundStep({
           type="button"
           aria-selected={tab === "upload"}
           onClick={() => setTab("upload")}
-          className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition-colors sm:text-sm ${
+          className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs transition-all sm:text-sm ${
             tab === "upload"
-              ? "border-2 border-[#17172D] bg-[#17172D] text-white"
-              : "text-[#17172D] hover:bg-white/60"
+              ? "bg-white font-semibold text-[#17172D] shadow-xs"
+              : "font-medium text-slate-600 hover:text-[#17172D]"
           }`}
         >
           <FileAudio className="h-3.5 w-3.5" />
-          <span>File</span>
+          <span>Upload</span>
         </button>
 
         <button
@@ -333,10 +333,10 @@ export function SoundStep({
           type="button"
           aria-selected={tab === "record"}
           onClick={() => setTab("record")}
-          className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition-colors sm:text-sm ${
+          className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs transition-all sm:text-sm ${
             tab === "record"
-              ? "border-2 border-[#17172D] bg-[#17172D] text-white"
-              : "text-[#17172D] hover:bg-white/60"
+              ? "bg-white font-semibold text-[#17172D] shadow-xs"
+              : "font-medium text-slate-600 hover:text-[#17172D]"
           }`}
         >
           <Mic className="h-3.5 w-3.5" />
@@ -344,44 +344,40 @@ export function SoundStep({
         </button>
       </div>
 
-      {/* Tab 1: Chunky Playful Sound Pills (Tap once = Listen + Select!) */}
+      {/* Tab 1: Interactive Audio Track Cards + Category Dropdown */}
       {tab === "library" && (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#17172D]/60" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search sounds (Huh, Bruh, Tamil, Sinhala...)"
                 aria-label="Search sound effects"
-                className="w-full rounded-full border-2 border-[#17172D] bg-white py-1.5 pl-8 pr-3 text-xs font-semibold text-[#17172D] placeholder:text-[#17172D]/50"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-[#17172D] placeholder:text-slate-400 focus:border-[#3155E8] focus:outline-none sm:text-sm"
               />
             </div>
-            <span className="text-[11px] font-bold text-[#17172D]/65">
-              Tap any pill to hear & pick!
-            </span>
+
+            <select
+              aria-label="Filter sound category"
+              value={category}
+              onChange={(e) =>
+                setCategory(e.target.value as SoundCategory | "All")
+              }
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-[#3155E8] focus:outline-none sm:w-44 sm:text-sm"
+            >
+              <option value="All">All categories</option>
+              {SOUND_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {(["All", ...SOUND_CATEGORIES] as const).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`rounded-full border-2 border-[#17172D] px-2.5 py-0.5 text-[11px] font-extrabold transition-colors ${
-                  category === cat
-                    ? "bg-[#FFD43B] text-[#17172D]"
-                    : "bg-white text-[#17172D]/80 hover:bg-[#FFF3D6]"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto py-1 pr-1">
+          <div className="grid max-h-60 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
             {filteredPresets.map((preset) => {
               const isSelected = selectedPresetId === preset.id;
               const isPreviewing = previewingId === preset.id;
@@ -392,26 +388,53 @@ export function SoundStep({
                   type="button"
                   disabled={isLoading}
                   onClick={() => void handleTapPresetPill(preset)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#17172D] px-3 py-1.5 text-xs font-extrabold transition-transform hover:-translate-y-0.5 ${
+                  className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 text-left transition-all ${
                     isSelected
-                      ? "bg-[#FFD43B] text-[#17172D] shadow-[2px_2px_0px_#17172D]"
-                      : "bg-white text-[#17172D] hover:bg-[#FFF3D6]"
+                      ? "border-[#17172D]/40 bg-[#FFF3D6]/70 ring-1 ring-[#17172D]/15"
+                      : "border-[#17172D]/10 bg-white hover:border-[#3155E8]/45 hover:bg-[#FFF9EC]/50"
                   }`}
                 >
-                  <span aria-hidden="true">{preset.emoji}</span>
-                  <span>{preset.name}</span>
-                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#17172D]/10">
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base ${
+                        isSelected ? "bg-[#FFD43B]" : "bg-[#FFF9EC]"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {preset.emoji}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-xs font-bold text-[#17172D]">
+                        {preset.name}
+                      </span>
+                      <span className="block truncate text-[11px] font-medium text-[#17172D]/50">
+                        {preset.category} • {preset.durationSec.toFixed(1)}s
+                      </span>
+                    </span>
+                  </span>
+
+                  <span
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
+                      isSelected || isPreviewing
+                        ? "bg-[#17172D] text-[#FFD43B]"
+                        : "bg-[#FFF9EC] text-[#17172D]/70"
+                    }`}
+                  >
                     {isPreviewing ? (
-                      <Pause className="h-2.5 w-2.5" />
+                      <span className="flex h-3 items-end gap-0.5" aria-hidden="true">
+                        <span className="animate-wave-bar h-full w-0.5 rounded-full bg-[#FFD43B]" />
+                        <span className="animate-wave-bar h-full w-0.5 rounded-full bg-[#FFD43B] [animation-delay:0.2s]" />
+                        <span className="animate-wave-bar h-full w-0.5 rounded-full bg-[#FFD43B] [animation-delay:0.4s]" />
+                      </span>
                     ) : (
-                      <Play className="h-2.5 w-2.5 fill-current" />
+                      <Play className="ml-0.5 h-3 w-3 fill-current" />
                     )}
                   </span>
                 </button>
               );
             })}
             {filteredPresets.length === 0 && (
-              <p className="w-full py-4 text-center text-xs font-semibold text-[#17172D]/70">
+              <p className="col-span-full py-6 text-center text-xs font-medium text-slate-500">
                 No sounds match &ldquo;{query}&rdquo;.
               </p>
             )}
@@ -421,7 +444,7 @@ export function SoundStep({
 
       {/* Tab 2: Upload Audio */}
       {tab === "upload" && (
-        <div className="rounded-2xl border-2 border-dashed border-[#17172D] bg-[#FFF9EC] p-5 text-center">
+        <div className="rounded-2xl border-2 border-dashed border-[#17172D]/20 bg-[#FFF9EC]/75 p-6 text-center">
           <input
             ref={fileInputRef}
             type="file"
@@ -433,16 +456,19 @@ export function SoundStep({
               e.target.value = "";
             }}
           />
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#17172D] bg-[#A8E6C2] shadow-[2px_2px_0px_#17172D]">
-            <Upload className="h-5 w-5 text-[#17172D]" />
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A8E6C2] text-[#17172D] shadow-xs ring-1 ring-[#17172D]/15">
+            <Upload className="h-5 w-5" />
           </div>
-          <p className="mt-2.5 font-[var(--font-display)] text-sm font-extrabold text-[#17172D]">
+          <p className="mt-3 text-sm font-bold text-[#17172D]">
             Drop or choose MP3, WAV, M4A, or OGG
+          </p>
+          <p className="mt-1 text-xs text-[#17172D]/60">
+            Processed privately in your browser — never uploaded.
           </p>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="neo-btn mt-3 rounded-xl bg-[#FFD43B] px-4 py-2 text-xs text-[#17172D]"
+            className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#3155E8] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#2240C4]"
           >
             Choose Audio File
           </button>
@@ -451,25 +477,26 @@ export function SoundStep({
 
       {/* Tab 3: Record Voice */}
       {tab === "record" && (
-        <div className="rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-4 text-center">
-          <p className="font-[var(--font-display)] text-sm font-extrabold text-[#17172D]">
-            Record your own voice (up to 10s!)
+        <div className="rounded-2xl border border-[#17172D]/12 bg-[#FFF9EC]/75 p-6 text-center">
+          <p className="text-sm font-bold text-[#17172D]">
+            Record your own voice reaction (up to 10s)
           </p>
-          <div className="mx-auto mt-3 flex h-3.5 max-w-xs overflow-hidden rounded-full border-2 border-[#17172D] bg-white">
+          <div className="mx-auto mt-3.5 flex h-2.5 max-w-xs overflow-hidden rounded-full bg-slate-200/80">
             <div
-              className="bg-[#F45C9A] transition-all duration-75"
+              className="bg-gradient-to-r from-[#F45C9A] to-[#3155E8] transition-all duration-75"
               style={{ width: `${Math.round(micLevel * 100)}%` }}
             />
           </div>
-          <div className="mt-2 font-[var(--font-display)] text-xl font-extrabold tabular-nums text-[#17172D]">
-            {recordSeconds.toFixed(1)}s / 10.0s
+          <div className="mt-3 font-[var(--font-display)] text-2xl font-extrabold tabular-nums text-[#17172D]">
+            {recordSeconds.toFixed(1)}s{" "}
+            <span className="text-sm font-semibold text-slate-400">/ 10.0s</span>
           </div>
-          <div className="mt-3 flex justify-center">
+          <div className="mt-3.5 flex justify-center">
             {!isRecording ? (
               <button
                 type="button"
                 onClick={() => void startRecording()}
-                className="neo-btn inline-flex items-center gap-2 rounded-xl bg-[#F45C9A] px-5 py-2 text-xs text-white"
+                className="inline-flex items-center gap-2 rounded-full bg-[#F45C9A] px-5 py-2.5 text-xs font-semibold text-white shadow-sm shadow-[#F45C9A]/25 transition-transform hover:-translate-y-0.5 hover:bg-pink-600"
               >
                 <Mic className="h-4 w-4" />
                 Start Recording
@@ -478,9 +505,9 @@ export function SoundStep({
               <button
                 type="button"
                 onClick={stopRecording}
-                className="neo-btn inline-flex items-center gap-2 rounded-xl bg-[#17172D] px-5 py-2 text-xs text-white"
+                className="inline-flex items-center gap-2 rounded-full bg-[#17172D] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-slate-800"
               >
-                <Square className="h-3.5 w-3.5 fill-current text-[#FFD43B]" />
+                <Square className="h-3.5 w-3.5 fill-current text-[#F45C9A]" />
                 Stop & Use Voice
               </button>
             )}
@@ -491,10 +518,38 @@ export function SoundStep({
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border-2 border-[#17172D] bg-[#F45C9A]/15 p-2.5 text-xs font-bold text-[#17172D]"
+          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F45C9A]" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <span>{error}</span>
+        </div>
+      )}
+
+      {/* Guided Step Footer */}
+      {(onBackStep || onNextStep) && (
+        <div className="flex items-center justify-between pt-1">
+          {onBackStep ? (
+            <button
+              type="button"
+              onClick={onBackStep}
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#17172D]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Visual
+            </button>
+          ) : (
+            <span />
+          )}
+          {onNextStep && (
+            <button
+              type="button"
+              onClick={onNextStep}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#17172D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+            >
+              Next: Style & Timing
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       )}
     </div>

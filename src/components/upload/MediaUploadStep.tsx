@@ -3,22 +3,21 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   ClipboardPaste,
   Film,
   Image as ImageIcon,
-  Sparkles,
   Trash2,
   UploadCloud,
 } from "lucide-react";
-import { MediaKind, SampleTemplate, VisualInput } from "@/types/sticker";
-import { SAMPLE_TEMPLATES, renderSampleToPngFile } from "@/lib/canvas/samples";
+import { MediaKind, VisualInput } from "@/types/sticker";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface MediaUploadStepProps {
   visual: VisualInput | null;
   onSelectVisual: (visual: VisualInput | null) => void;
-  onSelectSamplePreset?: (sample: SampleTemplate) => void;
+  onNextStep?: () => void;
 }
 
 const ACCEPTED_TYPES =
@@ -125,13 +124,12 @@ async function inspectMediaFile(file: File): Promise<VisualInput> {
 export function MediaUploadStep({
   visual,
   onSelectVisual,
-  onSelectSamplePreset,
+  onNextStep,
 }: MediaUploadStepProps) {
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loadingSampleId, setLoadingSampleId] = useState<string | null>(null);
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -166,37 +164,15 @@ export function MediaUploadStep({
     return () => window.removeEventListener("paste", onPaste);
   }, [handleFile]);
 
-  const handleSampleClick = async (sample: SampleTemplate) => {
-    setError(null);
-    setLoadingSampleId(sample.id);
-    try {
-      const file = await renderSampleToPngFile(sample);
-      const parsed = await inspectMediaFile(file);
-      onSelectVisual(parsed);
-      onSelectSamplePreset?.(sample);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not load sample template."
-      );
-    } finally {
-      setLoadingSampleId(null);
-    }
-  };
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#17172D] bg-[#FFD43B] font-[var(--font-display)] text-sm font-extrabold text-[#17172D]">
-            1
-          </span>
-          <h3 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-            {t.step1Title}
-          </h3>
-        </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#17172D]/30 bg-[#FFF9EC] px-2.5 py-1 text-xs font-semibold text-[#17172D]/80">
-          <ClipboardPaste className="h-3.5 w-3.5 text-[#3155E8]" />
-          Tip: Ctrl+V / ⌘V pastes images
+        <h3 className="font-[var(--font-display)] text-base font-bold text-[#17172D]">
+          {t.step1Title}
+        </h3>
+        <span className="inline-flex items-center gap-1 rounded-full border border-[#17172D]/10 bg-[#FFF9EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#17172D]/70">
+          <ClipboardPaste className="h-3 w-3 text-[#3155E8]" />
+          Paste Ctrl+V / ⌘V
         </span>
       </div>
 
@@ -213,10 +189,10 @@ export function MediaUploadStep({
             const dropped = e.dataTransfer.files?.[0];
             if (dropped) void handleFile(dropped);
           }}
-          className={`bg-checkerboard relative flex flex-col items-center justify-center rounded-2xl border-[2.5px] border-dashed px-4 py-8 text-center transition-colors ${
+          className={`relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-8 text-center transition-all ${
             dragging
-              ? "border-[#3155E8] bg-[#3155E8]/10"
-              : "border-[#17172D]/60 hover:border-[#17172D]"
+              ? "border-[#3155E8] bg-[#EEF2FF]"
+              : "border-[#17172D]/20 bg-[#FFF9EC]/75 hover:border-[#3155E8]/55 hover:bg-[#FFF9EC]"
           }`}
         >
           <input
@@ -231,124 +207,110 @@ export function MediaUploadStep({
             }}
           />
 
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#17172D] bg-[#FFD43B] shadow-[3px_3px_0px_#17172D]">
-            <UploadCloud className="h-7 w-7 text-[#17172D]" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFD43B] text-[#17172D] shadow-xs ring-1 ring-[#17172D]/15">
+            <UploadCloud className="h-6 w-6" />
           </div>
 
-          <p className="mt-3 font-[var(--font-display)] text-base font-extrabold text-[#17172D] sm:text-lg">
+          <p className="mt-3.5 font-[var(--font-display)] text-base font-bold text-[#17172D] sm:text-lg">
             {t.dropTitle}
           </p>
-          <p className="mt-1 text-xs font-medium text-[#17172D]/75 sm:text-sm">
+          <p className="mt-1 max-w-sm text-xs text-[#17172D]/65">
             {t.dropSubtitle}
           </p>
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="neo-btn mt-4 rounded-xl bg-[#3155E8] px-5 py-2.5 text-sm text-white"
+            className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#3155E8] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-[#3155E8]/25 transition-all hover:-translate-y-0.5 hover:bg-[#2240C4] sm:text-sm"
           >
             {t.browseBtn}
           </button>
         </div>
       ) : (
-        <div className="flex flex-col gap-4 rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="bg-checkerboard relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 border-[#17172D]">
-              {visual.kind === "video" ? (
-                <video
-                  src={visual.objectUrl}
-                  muted
-                  loop
-                  autoPlay
-                  playsInline
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={visual.objectUrl}
-                  alt={visual.name}
-                  className="h-full w-full object-contain"
-                />
+        <div className="space-y-3 rounded-2xl border border-[#A8E6C2] bg-[#A8E6C2]/20 p-4">
+          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3.5">
+              <div className="studio-checkerboard relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 shadow-xs">
+                {visual.kind === "video" ? (
+                  <video
+                    src={visual.objectUrl}
+                    muted
+                    loop
+                    autoPlay
+                    playsInline
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={visual.objectUrl}
+                    alt={visual.name}
+                    className="h-full w-full object-contain"
+                  />
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <p className="truncate text-sm font-bold text-[#17172D]">
+                    {visual.name}
+                  </p>
+                </div>
+                <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100/80 px-2 py-0.5 text-emerald-900">
+                    {visual.kind === "video" ? (
+                      <Film className="h-3 w-3" />
+                    ) : (
+                      <ImageIcon className="h-3 w-3" />
+                    )}
+                    {visual.kind.toUpperCase()}
+                  </span>
+                  <span className="rounded-md bg-white px-2 py-0.5 ring-1 ring-slate-200/80">
+                    {visual.width}×{visual.height}
+                  </span>
+                  <span className="rounded-md bg-white px-2 py-0.5 ring-1 ring-slate-200/80">
+                    {(visual.sizeBytes / 1024).toFixed(0)} KB
+                  </span>
+                  {visual.durationSec ? (
+                    <span className="rounded-md bg-white px-2 py-0.5 ring-1 ring-slate-200/80">
+                      {visual.durationSec}s
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onSelectVisual(null)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Replace
+              </button>
+              {onNextStep && (
+                <button
+                  type="button"
+                  onClick={onNextStep}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#17172D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+                >
+                  Next: Sound
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
               )}
             </div>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#075E54]" />
-                <p className="truncate font-[var(--font-display)] text-sm font-extrabold text-[#17172D]">
-                  {visual.name}
-                </p>
-              </div>
-              <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-bold">
-                <span className="inline-flex items-center gap-1 rounded-md border border-[#17172D] bg-[#A8E6C2] px-2 py-0.5 text-[#17172D]">
-                  {visual.kind === "video" ? (
-                    <Film className="h-3 w-3" />
-                  ) : (
-                    <ImageIcon className="h-3 w-3" />
-                  )}
-                  {visual.kind.toUpperCase()}
-                </span>
-                <span className="rounded-md border border-[#17172D]/30 bg-white px-2 py-0.5">
-                  {visual.width}×{visual.height}
-                </span>
-                <span className="rounded-md border border-[#17172D]/30 bg-white px-2 py-0.5">
-                  {(visual.sizeBytes / 1024).toFixed(0)} KB
-                </span>
-                {visual.durationSec ? (
-                  <span className="rounded-md border border-[#17172D]/30 bg-white px-2 py-0.5">
-                    {visual.durationSec}s source
-                  </span>
-                ) : null}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onSelectVisual(null)}
-              className="neo-btn inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs text-[#17172D]"
-            >
-              <Trash2 className="h-3.5 w-3.5 text-[#F45C9A]" />
-              Replace Media
-            </button>
           </div>
         </div>
       )}
 
-      {/* Sample templates bar */}
-      <div className="rounded-2xl border-2 border-[#17172D]/20 bg-[#FFF3D6]/70 p-3">
-        <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-[#17172D]/80">
-          <Sparkles className="h-3.5 w-3.5 text-[#F45C9A]" />
-          {t.samplesHint}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {SAMPLE_TEMPLATES.map((sample) => (
-            <button
-              key={sample.id}
-              type="button"
-              disabled={loadingSampleId === sample.id}
-              onClick={() => void handleSampleClick(sample)}
-              className="neo-card-sm inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-left transition-transform hover:-translate-y-0.5 hover:bg-[#FFD43B]/35"
-            >
-              <span className="text-lg" aria-hidden="true">
-                {sample.emoji}
-              </span>
-              <span className="whitespace-nowrap text-xs font-extrabold text-[#17172D]">
-                {loadingSampleId === sample.id ? "Loading..." : sample.name}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border-2 border-[#17172D] bg-[#F45C9A]/15 p-3 text-xs font-bold text-[#17172D]"
+          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F45C9A]" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}

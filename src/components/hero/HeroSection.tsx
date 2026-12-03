@@ -8,6 +8,7 @@ import {
   Lock,
   Pause,
   Play,
+  ShieldCheck,
   Sparkles,
   Volume2,
 } from "lucide-react";
@@ -125,8 +126,25 @@ export function HeroSection() {
             </Link>
           </div>
 
+          {/* Bold Uniqueness Callout: Zero WhatsApp Login / QR Required */}
+          <div className="mt-5 rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] px-4 py-3 text-[#17172D] shadow-[3px_3px_0px_#17172D]">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#17172D]/20 bg-[#A8E6C2] text-[#075E54]">
+                <ShieldCheck className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="font-[var(--font-display)] text-sm font-extrabold leading-snug text-[#17172D] sm:text-base">
+                  {t.noLoginBannerTitle}
+                </p>
+                <p className="mt-0.5 text-xs font-medium leading-relaxed text-[#17172D]/80">
+                  {t.noLoginBannerDesc}
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* 3 Clean friendly badges */}
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <span className="sketch-badge gap-1.5 bg-[#FFD43B] px-3 py-1 text-xs font-extrabold text-[#17172D]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               {t.trustNoSignup}

@@ -30,11 +30,11 @@ export function WaveformTrim({
   const bars = peaks.length > 0 ? peaks : Array.from({ length: 48 }, () => 0.4);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-3">
+    <div className="relative overflow-hidden rounded-xl border border-[#17172D]/12 bg-[#FFF9EC]/75 p-3">
       {/* Highlighted active trim region */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 top-0 bg-[#FFD43B]/30"
+        className="pointer-events-none absolute bottom-0 top-0 bg-[#FFD43B]/25"
         style={{
           left: `${startPct}%`,
           width: `${Math.max(2, endPct - startPct)}%`,
@@ -45,12 +45,12 @@ export function WaveformTrim({
       {currentTimeSec > 0 && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-1 top-1 z-10 w-0.5 bg-[#F45C9A]"
+          className="pointer-events-none absolute bottom-1 top-1 z-10 w-0.5 bg-slate-900"
           style={{ left: `${playheadPct}%` }}
         />
       )}
 
-      <div className="relative z-0 flex h-16 items-center gap-[3px]">
+      <div className="relative z-0 flex h-14 items-center gap-[3px]">
         {bars.map((peak, i) => {
           const barPct = (i / Math.max(1, bars.length - 1)) * 100;
           const inWindow = barPct >= startPct && barPct <= endPct;
@@ -68,9 +68,9 @@ export function WaveformTrim({
         })}
       </div>
 
-      <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-[#17172D]/75">
+      <div className="mt-2 flex items-center justify-between text-[11px] font-medium text-slate-500">
         <span>0.0s</span>
-        <span className="rounded-md border border-[#17172D] bg-[#FFD43B] px-2 py-0.5 text-[#17172D]">
+        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-semibold text-slate-700">
           Selected: {(endSec - startSec).toFixed(1)}s ({startSec.toFixed(1)}s –{" "}
           {endSec.toFixed(1)}s)
         </span>

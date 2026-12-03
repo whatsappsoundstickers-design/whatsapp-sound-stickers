@@ -17,6 +17,7 @@ interface SynchronizedPreviewProps {
   visual: VisualInput | null;
   audio: AudioInput | null;
   settings: StickerProjectSettings;
+  embedded?: boolean;
 }
 
 function getBgClass(bg: StickerProjectSettings["background"]): string {
@@ -33,7 +34,7 @@ function getBgClass(bg: StickerProjectSettings["background"]): string {
       return "bg-[#3155E8]";
     case "transparent":
     default:
-      return "bg-checkerboard";
+      return "studio-checkerboard";
   }
 }
 
@@ -41,6 +42,7 @@ export function SynchronizedPreview({
   visual,
   audio,
   settings,
+  embedded = false,
 }: SynchronizedPreviewProps) {
   const { t } = useI18n();
   const [isPlaying, setIsPlaying] = useState(false);
@@ -182,24 +184,26 @@ export function SynchronizedPreview({
   };
 
   return (
-    <div className="neo-card bg-white p-4 sm:p-5">
-      <div className="mb-3 flex items-center justify-between">
+    <div className={embedded ? "space-y-3" : "studio-panel p-4 sm:p-5"}>
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#17172D] bg-[#3155E8] font-[var(--font-display)] text-xs font-extrabold text-white">
-            4
-          </span>
-          <h3 className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
+          {!embedded && (
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#3155E8] text-xs font-semibold text-white">
+              4
+            </span>
+          )}
+          <h3 className="font-[var(--font-display)] text-sm font-bold uppercase tracking-wide text-slate-600">
             {t.step4Title}
           </h3>
         </div>
-        <span className="rounded-full border border-[#17172D] bg-[#FFF9EC] px-2.5 py-0.5 text-xs font-extrabold text-[#17172D]">
+        <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200/80">
           512×512 • {clipDuration.toFixed(1)}s
         </span>
       </div>
 
       {/* 512x512 Square Canvas Preview */}
       <div
-        className={`relative mx-auto aspect-square w-full max-w-[300px] overflow-hidden rounded-2xl border-[2.5px] border-[#17172D] shadow-[4px_4px_0px_#17172D] ${getBgClass(
+        className={`relative mx-auto aspect-square w-full max-w-[260px] overflow-hidden rounded-2xl border border-white shadow-md shadow-slate-900/8 ring-1 ring-slate-200/80 sm:max-w-[280px] ${getBgClass(
           settings.background
         )}`}
       >
@@ -234,11 +238,17 @@ export function SynchronizedPreview({
           )
         ) : (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-            <span className="text-5xl" aria-hidden="true">
+            <span
+              className="mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-dashed border-[#3155E8]/30 bg-white text-xl shadow-xs"
+              aria-hidden="true"
+            >
               ✨
             </span>
-            <p className="mt-2 font-[var(--font-display)] text-sm font-extrabold text-[#17172D]/75">
-              Select media in Step 1 to preview your sticker
+            <p className="max-w-[190px] text-xs font-semibold leading-relaxed text-slate-600">
+              Preview updates live here
+            </p>
+            <p className="mt-1 max-w-[190px] text-[11px] text-slate-400">
+              Drop an image, GIF, or clip in Step 1
             </p>
           </div>
         )}
@@ -259,17 +269,17 @@ export function SynchronizedPreview({
 
         {/* Active sound indicator */}
         {audio && (
-          <div className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full border-2 border-[#17172D] bg-[#F45C9A] px-2 py-0.5 text-[10px] font-extrabold text-white">
+          <div className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-[#17172D]/85 px-2.5 py-0.5 text-[10px] font-semibold text-white">
             <Volume2 className="h-3 w-3" />
             {isPlaying ? "PLAYING" : "SOUND"}
           </div>
         )}
       </div>
 
-      {/* Timeline & Controls */}
-      <div className="mt-4 space-y-3">
+      {/* Sleek Timeline & Player Controls */}
+      <div className="space-y-2.5 rounded-2xl bg-white/85 p-3 ring-1 ring-slate-200/70">
         <div className="flex items-center gap-2">
-          <span className="w-10 text-xs font-bold tabular-nums text-[#17172D]/75">
+          <span className="w-9 text-[11px] font-semibold tabular-nums text-slate-500">
             {currentTime.toFixed(1)}s
           </span>
           <input
@@ -284,29 +294,29 @@ export function SynchronizedPreview({
               setCurrentTime(t);
               if (isPlaying) void startSynchronized(t);
             }}
-            className="flex-1 accent-[#F45C9A]"
+            className="flex-1 accent-[#3155E8]"
           />
-          <span className="w-10 text-right text-xs font-bold tabular-nums text-[#17172D]/75">
+          <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-slate-500">
             {clipDuration.toFixed(1)}s
           </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={!visual || !audio || renderingPreview}
               onClick={togglePlay}
-              className="neo-btn inline-flex items-center gap-1.5 rounded-xl bg-[#FFD43B] px-4 py-2 text-xs text-[#17172D]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#17172D]/15 bg-[#FFD43B] px-4 py-1.5 text-xs font-bold text-[#17172D] transition-colors hover:bg-[#f5c828] disabled:opacity-45"
             >
               {isPlaying ? (
                 <>
-                  <Pause className="h-4 w-4" />
+                  <Pause className="h-3.5 w-3.5" />
                   {t.pauseBtn}
                 </>
               ) : (
                 <>
-                  <Play className="h-4 w-4 fill-current" />
+                  <Play className="h-3.5 w-3.5 fill-current" />
                   {renderingPreview ? "..." : t.playBtn}
                 </>
               )}
@@ -317,24 +327,24 @@ export function SynchronizedPreview({
               disabled={!visual || !audio || renderingPreview}
               onClick={handleRestart}
               aria-label="Restart synchronized preview"
-              className="neo-btn inline-flex items-center gap-1 rounded-xl bg-white px-3 py-2 text-xs text-[#17172D]"
+              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-45"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-3 w-3" />
               {t.restartBtn}
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setIsMuted((m) => !m)}
               aria-label={isMuted ? "Unmute preview" : "Mute preview"}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#17172D] bg-[#FFF9EC]"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50"
             >
               {isMuted ? (
-                <VolumeX className="h-4 w-4 text-[#F45C9A]" />
+                <VolumeX className="h-3.5 w-3.5 text-rose-500" />
               ) : (
-                <Volume2 className="h-4 w-4 text-[#17172D]" />
+                <Volume2 className="h-3.5 w-3.5 text-slate-700" />
               )}
             </button>
             <input
@@ -345,7 +355,7 @@ export function SynchronizedPreview({
               step={0.05}
               value={previewVolume}
               onChange={(e) => setPreviewVolume(Number(e.target.value))}
-              className="w-20 accent-[#3155E8]"
+              className="w-16 accent-[#3155E8]"
             />
           </div>
         </div>

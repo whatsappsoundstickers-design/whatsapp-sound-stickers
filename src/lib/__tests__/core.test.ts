@@ -287,6 +287,8 @@ test("Multi-language dictionaries, unprefixed en path, and Arabic RTL metadata",
     assert.ok(dict.consentAcceptAll.length > 2);
     assert.ok(dict.specsTitle.length > 5);
     assert.ok(dict.guidesTitle.length > 5);
+    assert.ok(dict.noLoginBannerTitle.length > 10);
+    assert.ok(dict.noLoginBannerDesc.length > 15);
     assert.ok(!/poc/i.test(dict.navPoc));
     assert.ok(!/poc/i.test(dict.compatPocBtn));
   }

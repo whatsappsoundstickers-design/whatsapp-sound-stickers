@@ -22,6 +22,8 @@ export interface UiDictionary {
   trustGuide: string;
   trustDuration: string;
   studioBadge: string;
+  noLoginBannerTitle: string;
+  noLoginBannerDesc: string;
   studioTitleHighlight: string;
   studioTitleRest: string;
   studioSubtitle: string;
@@ -106,11 +108,14 @@ const EN_DICT: UiDictionary = {
     "Turn your favourite images, GIFs and videos into animated sound stickers. Add funny sounds, record your voice and create your own reactions — directly in your browser.",
   heroPrimaryCta: "Make a Sound Sticker",
   heroSecondaryCta: "Explore Sound Library",
-  trustNoSignup: "No signup",
+  trustNoSignup: "No WhatsApp Login or QR Needed",
   trustPrivate: "Private browser processing",
   trustGuide: "Android & iPhone compatibility guide",
   trustDuration: "5–10s audio where supported",
-  studioBadge: "100% Client-Side • Your media stays privately in your browser",
+  studioBadge: "No WhatsApp Login • Zero QR Scan • 100% Browser-Private",
+  noLoginBannerTitle: "No WhatsApp Login. No Account Connection — Unlike Other Tools.",
+  noLoginBannerDesc:
+    "Never scan QR codes or link your WhatsApp session anywhere. Create stickers safely on your own device and export clean files directly.",
   studioTitleHighlight: "Sound Sticker",
   studioTitleRest: "Studio",
   studioSubtitle:
@@ -264,11 +269,14 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "Convierte tus imágenes, GIFs y videos favoritos en stickers animados con sonido. Añade efectos divertidos o graba tu voz directamente en tu navegador.",
     heroPrimaryCta: "Crear Sticker con Sonido",
     heroSecondaryCta: "Explorar Sonidos",
-    trustNoSignup: "Sin registro",
+    trustNoSignup: "Sin login ni conectar WhatsApp",
     trustPrivate: "Proceso privado local",
     trustGuide: "Guía Android y iPhone",
     trustDuration: "Audio de 5–10s compatible",
-    studioBadge: "100% en tu navegador • Tus archivos no salen de tu dispositivo",
+    studioBadge: "Sin login en WhatsApp • Cero QR • 100% en tu navegador",
+    noLoginBannerTitle: "Sin iniciar sesión ni conectar tu WhatsApp — a diferencia de otros sitios.",
+    noLoginBannerDesc:
+      "Nunca escanees códigos QR ni vincules tu cuenta de WhatsApp. Crea y exporta archivos seguros directamente desde tu navegador.",
     studioTitleHighlight: "Estudio de Stickers",
     studioTitleRest: "con Sonido",
     studioSubtitle:
@@ -419,11 +427,14 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "Transforme imagens, GIFs e vídeos em figurinhas animadas com som. Adicione efeitos engraçados ou grave sua voz direto no navegador.",
     heroPrimaryCta: "Criar Figurinha com Som",
     heroSecondaryCta: "Explorar Biblioteca de Sons",
-    trustNoSignup: "Sem cadastro",
+    trustNoSignup: "Sem login ou conexão ao WhatsApp",
     trustPrivate: "Processamento local privado",
     trustGuide: "Guia Android e iPhone",
     trustDuration: "Áudio de 5–10s suportado",
-    studioBadge: "100% no navegador • Sua mídia permanece no dispositivo",
+    studioBadge: "Sem login no WhatsApp • Zero QR Code • 100% no navegador",
+    noLoginBannerTitle: "Sem login e sem conectar seu WhatsApp — diferente de outras ferramentas.",
+    noLoginBannerDesc:
+      "Nunca escaneie QR codes nem vincule sua sessão do WhatsApp. Crie e exporte arquivos com total segurança no seu navegador.",
     studioTitleHighlight: "Estúdio de Figurinhas",
     studioTitleRest: "com Som",
     studioSubtitle:
@@ -574,11 +585,14 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "உங்கள் படங்கள், GIFகள் மற்றும் வீடியோக்களை ஒலியுடன் கூடிய ஸ்டிக்கர்களாக மாற்றுங்கள். வேடிக்கையான ஒலிகள் அல்லது உங்கள் குரலை உலாவியிலேயே சேர்க்கவும்.",
     heroPrimaryCta: "ஒலி ஸ்டிக்கர் உருவாக்கு",
     heroSecondaryCta: "ஒலிகளைப் பார்க்க",
-    trustNoSignup: "பதிவு தேவையில்லை",
+    trustNoSignup: "WhatsApp உள்நுழைவு / QR தேவையில்லை",
     trustPrivate: "உலாவிக்குள் தனிப்பட்ட செயலாக்கம்",
     trustGuide: "Android & iPhone வழிகாட்டி",
     trustDuration: "5–10s ஒலி ஆதரவு",
-    studioBadge: "100% உங்கள் உலாவியில் • உங்கள் கோப்புகள் எங்கும் பதிவேற்றப்படாது",
+    studioBadge: "WhatsApp உள்நுழைவு இல்லை • QR ஸ்கேன் இல்லை • 100% உலாவியில்",
+    noLoginBannerTitle: "WhatsApp உள்நுழைவு இல்லை. கணக்கு இணைப்பு இல்லை — மற்ற தளங்களைப் போலல்ல.",
+    noLoginBannerDesc:
+      "QR குறியீடுகளை ஸ்கேன் செய்யவோ உங்கள் WhatsApp கணக்கை இணைக்கவோ தேவையில்லை — பாதுகாப்பாக உங்கள் உலாவியிலேயே உருவாக்குங்கள்.",
     studioTitleHighlight: "ஒலி ஸ்டிக்கர்",
     studioTitleRest: "ஸ்டுடியோ",
     studioSubtitle:
@@ -729,11 +743,14 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "ඔබේ ප්‍රියතම පින්තූර, GIF සහ වීඩියෝ ශබ්ද සහිත සජීවී ස්ටිකර් බවට පත් කරන්න. විනෝදජනක ශබ්ද හෝ ඔබේ කටහඬ බ්‍රව්සරය තුළම එක් කරන්න.",
     heroPrimaryCta: "ශබ්ද ස්ටිකරයක් සාදන්න",
     heroSecondaryCta: "ශබ්ද එකතුව බලන්න",
-    trustNoSignup: "ලියාපදිංචිය අවශ්‍ය නැත",
+    trustNoSignup: "WhatsApp ලොගින් හෝ QR අවශ්‍ය නැත",
     trustPrivate: "පුද්ගලික බ්‍රව්සර් සැකසුම",
     trustGuide: "Android සහ iPhone මාර්ගෝපදේශය",
     trustDuration: "තත්. 5–10 ශබ්ද සහාය",
-    studioBadge: "100% ඔබේ බ්‍රව්සරය තුළ • ඔබේ ගොනු පෞද්ගලිකව පවතී",
+    studioBadge: "WhatsApp ලොගින් නැත • QR ස්කෑන් නැත • 100% බ්‍රව්සරය තුළ",
+    noLoginBannerTitle: "WhatsApp ලොගින් හෝ ගිණුම් සම්බන්ධ කිරීමක් නැත — අනෙක් මෙවලම් මෙන් නොවේ.",
+    noLoginBannerDesc:
+      "කිසිවිටෙක QR කේත ස්කෑන් කිරීම හෝ WhatsApp ගිණුම සම්බන්ධ කිරීම අවශ්‍ය නැත — ආරක්ෂිතව බ්‍රව්සරයේ සාදා export කරන්න.",
     studioTitleHighlight: "ශබ්ද ස්ටිකර්",
     studioTitleRest: "ස්ටුඩියෝව",
     studioSubtitle:
@@ -884,11 +901,14 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "अपनी पसंदीदा फोटो, GIF और वीडियो को आवाज़ वाले एनिमेटेड स्टिकर में बदलें। मज़ेदार साउंड जोड़ें या ब्राउज़र में ही अपनी आवाज़ रिकॉर्ड करें।",
     heroPrimaryCta: "साउंड स्टिकर बनाएं",
     heroSecondaryCta: "साउंड लाइब्रेरी देखें",
-    trustNoSignup: "साइन-अप नहीं",
+    trustNoSignup: "कोई WhatsApp लॉगिन या QR नहीं",
     trustPrivate: "प्राइवेट ब्राउज़र प्रोसेसिंग",
     trustGuide: "Android और iPhone गाइड",
     trustDuration: "5–10s ऑडियो सपोर्ट",
-    studioBadge: "100% ब्राउज़र में • आपकी मीडिया फाइलें डिवाइस पर रहती हैं",
+    studioBadge: "कोई WhatsApp लॉगिन नहीं • कोई QR स्कैन नहीं • 100% ब्राउज़र में",
+    noLoginBannerTitle: "कोई WhatsApp लॉगिन नहीं, कोई अकाउंट कनेक्शन नहीं — अन्य टूल्स से अलग।",
+    noLoginBannerDesc:
+      "कभी QR कोड स्कैन न करें और न ही अपना WhatsApp सेशन जोड़ें — अपने ब्राउज़र में सुरक्षित रूप से बनाएं और एक्सपोर्ट करें।",
     studioTitleHighlight: "साउंड स्टिकर",
     studioTitleRest: "स्टूडियो",
     studioSubtitle:
@@ -1039,11 +1059,14 @@ const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       "حوّل صورك وملفات GIF ومقاطع الفيديو المفضلة إلى ملصقات متحركة بالصوت. أضف أصواتاً مضحكة أو سجّل صوتك مباشرة في المتصفح.",
     heroPrimaryCta: "اصنع ملصقاً صوتياً",
     heroSecondaryCta: "استكشف مكتبة الأصوات",
-    trustNoSignup: "بدون تسجيل",
+    trustNoSignup: "بدون تسجيل دخول أو ربط واتساب",
     trustPrivate: "معالجة محلية خاصة",
     trustGuide: "دليل أندرويد وآيفون",
     trustDuration: "دعم صوت 5–10 ثوانٍ",
-    studioBadge: "100% داخل متصفحك • تبقى ملفاتك على جهازك",
+    studioBadge: "بدون تسجيل دخول واتساب • بدون مسح QR • 100% داخل متصفحك",
+    noLoginBannerTitle: "لا يتطلب تسجيل دخول ولا ربط حساب واتساب — على عكس الأدوات الأخرى.",
+    noLoginBannerDesc:
+      "لا حاجة أبداً لمسح رموز QR أو ربط جلستك — أنشئ ملصقاتك وصدّر الملفات بأمان تام داخل متصفحك.",
     studioTitleHighlight: "استوديو الملصقات",
     studioTitleRest: "الصوتية",
     studioSubtitle:

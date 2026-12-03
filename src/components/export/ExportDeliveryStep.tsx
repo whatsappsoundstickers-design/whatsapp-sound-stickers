@@ -43,6 +43,7 @@ interface ExportDeliveryStepProps {
   audio: AudioInput | null;
   settings: StickerProjectSettings;
   onExportComplete?: (bundle: ExportBundle) => void;
+  embedded?: boolean;
 }
 
 function downloadBlob(blob: Blob, filename: string) {
@@ -65,6 +66,7 @@ export function ExportDeliveryStep({
   audio,
   settings,
   onExportComplete,
+  embedded = false,
 }: ExportDeliveryStepProps) {
   const { t } = useI18n();
   const [isExporting, setIsExporting] = useState(false);
@@ -199,56 +201,72 @@ export function ExportDeliveryStep({
   };
 
   return (
-    <div className="sketch-card space-y-3.5 bg-white p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 -rotate-2 items-center justify-center rounded-full border-2 border-[#17172D] bg-[#FFD43B] font-[var(--font-display)] text-xs font-extrabold text-[#17172D]">
-            5
-          </span>
-          <h3 className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
-            {t.step5Title}
-          </h3>
+    <div
+      className={
+        embedded
+          ? "space-y-3"
+          : "studio-panel space-y-3.5 p-4 sm:p-5"
+      }
+    >
+      {(!embedded || bundle) && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {!embedded && (
+              <span
+                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
+                  bundle
+                    ? "bg-emerald-600 text-white"
+                    : "bg-[#3155E8] text-white"
+                }`}
+              >
+                5
+              </span>
+            )}
+            <h3 className="font-[var(--font-display)] text-sm font-bold uppercase tracking-wide text-slate-600">
+              {t.step5Title}
+            </h3>
+          </div>
+          {bundle && (
+            <span className="rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
+              Ready ({bundle.durationSec.toFixed(1)}s)
+            </span>
+          )}
         </div>
-        {bundle && (
-          <span className="rounded-full border-2 border-[#17172D] bg-[#A8E6C2] px-2.5 py-0.5 text-xs font-extrabold text-[#17172D]">
-            Ready! ({bundle.durationSec.toFixed(1)}s)
-          </span>
-        )}
-      </div>
+      )}
 
       {/* Primary Generate Button */}
       <button
         type="button"
         disabled={isExporting || validationErrors.length > 0}
         onClick={() => void handleGenerateBundle()}
-        className="neo-btn flex w-full items-center justify-center gap-2 rounded-2xl bg-[#F45C9A] px-5 py-3.5 text-base text-white"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#3155E8] px-5 py-3 text-sm font-bold text-white shadow-sm shadow-[#3155E8]/25 transition-all hover:-translate-y-0.5 hover:bg-[#2240C4] disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-[#17172D]/15 disabled:text-[#17172D]/45 disabled:shadow-none"
       >
         {isExporting ? (
           <>
-            <Loader2 className="h-5 w-5 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
             Making Sticker ({progressPct}%)...
           </>
         ) : (
           <>
-            <Sparkles className="h-5 w-5" />
+            <Sparkles className="h-4 w-4" />
             {bundle ? t.remakeBtn : t.buildBundleBtn}
           </>
         )}
       </button>
 
       {validationErrors.length > 0 && !bundle && (
-        <p className="text-center text-xs font-semibold text-[#17172D]/70">
+        <p className="text-center text-xs font-medium text-slate-500">
           {validationErrors[0]}
         </p>
       )}
 
       {isExporting && (
-        <div className="space-y-1.5 rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-3">
-          <div className="flex items-center justify-between text-xs font-extrabold">
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-700">
             <span>{progressStage}</span>
             <span>{progressPct}%</span>
           </div>
-          <div className="h-3 overflow-hidden rounded-full border border-[#17172D] bg-white">
+          <div className="h-2 overflow-hidden rounded-full bg-slate-200">
             <div
               className="h-full bg-[#3155E8] transition-all duration-200"
               style={{ width: `${progressPct}%` }}
@@ -260,9 +278,9 @@ export function ExportDeliveryStep({
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-2xl border-2 border-[#17172D] bg-[#F45C9A]/15 p-3 text-xs font-bold text-[#17172D]"
+          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800"
         >
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#F45C9A]" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
@@ -271,10 +289,10 @@ export function ExportDeliveryStep({
       {bundle && (
         <div className="space-y-3">
           {bundle.warnings.length > 0 && (
-            <div className="rounded-2xl border-2 border-[#17172D] bg-[#FFD43B]/35 p-3 text-xs font-bold text-[#17172D]">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-900">
               {bundle.warnings.map((w, i) => (
                 <p key={i} className="flex items-start gap-1.5">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                   <span>{w}</span>
                 </p>
               ))}
@@ -285,18 +303,18 @@ export function ExportDeliveryStep({
           <button
             type="button"
             onClick={() => setShowSendDrawer((s) => !s)}
-            className="neo-btn flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3 text-base text-[#17172D]"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3 text-sm font-bold text-[#075E54] shadow-xs transition-colors hover:bg-[#1FB858]"
           >
-            <Send className="h-5 w-5" />
+            <Send className="h-4 w-4" />
             {t.sendWhatsAppBtn}
           </button>
 
           {showSendDrawer && caps && (
-            <div className="space-y-3 rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-3.5">
-              <p className="font-[var(--font-display)] text-sm font-extrabold text-[#17172D]">
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <p className="text-xs font-semibold text-slate-900">
                 {caps.osName} • {caps.browserName}
               </p>
-              <p className="text-xs leading-relaxed text-[#17172D]/85">
+              <p className="text-xs leading-relaxed text-slate-600">
                 {caps.nativeBoundarySummary}
               </p>
 
@@ -305,7 +323,7 @@ export function ExportDeliveryStep({
                   type="button"
                   disabled={!caps.canShareMp4}
                   onClick={() => void handleNativeShare("mp4")}
-                  className="neo-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FFD43B] px-3 py-2 text-xs text-[#17172D]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100 disabled:opacity-45"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   {caps.canShareMp4 ? "Share Video (MP4)" : "Share Unavailable"}
@@ -315,7 +333,7 @@ export function ExportDeliveryStep({
                   href="https://wa.me/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="neo-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#A8E6C2] px-3 py-2 text-xs text-[#17172D]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   Open WhatsApp
@@ -323,11 +341,11 @@ export function ExportDeliveryStep({
               </div>
 
               {shareLog && (
-                <div className="rounded-xl border border-[#17172D] bg-white p-2.5 text-xs">
-                  <p className="font-extrabold text-[#17172D]">
+                <div className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
+                  <p className="font-semibold text-slate-900">
                     {shareLog.label} — {shareLog.status}
                   </p>
-                  <p className="mt-1 text-[#17172D]/80">
+                  <p className="mt-1 text-slate-600">
                     {shareLog.whatHappened}
                   </p>
                 </div>
@@ -335,7 +353,7 @@ export function ExportDeliveryStep({
 
               <Link
                 href="/blog/android-ios-whatsapp-native-sticker-handoff-explained"
-                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#3155E8] underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 Why can&apos;t browsers auto-import stickers? Read Android &amp; iOS Guide
@@ -350,12 +368,12 @@ export function ExportDeliveryStep({
               onClick={() =>
                 downloadBlob(bundle.stickerMp4, "whatsapp-sound-sticker.mp4")
               }
-              className="neo-btn flex items-center justify-between rounded-xl bg-[#FFF9EC] px-3 py-2.5 text-xs text-[#17172D]"
+              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
             >
-              <span className="truncate font-extrabold">Video (MP4)</span>
-              <span className="ml-1 flex items-center gap-1 text-[10px] text-[#3155E8]">
+              <span className="truncate">Video (MP4)</span>
+              <span className="ml-1 flex items-center gap-1 text-[10px] font-medium text-slate-500">
                 {formatKb(bundle.stickerMp4.size)}
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5 text-slate-600" />
               </span>
             </button>
 
@@ -364,12 +382,12 @@ export function ExportDeliveryStep({
               onClick={() =>
                 downloadBlob(bundle.stickerWebp, "whatsapp-sticker.webp")
               }
-              className="neo-btn flex items-center justify-between rounded-xl bg-[#FFF9EC] px-3 py-2.5 text-xs text-[#17172D]"
+              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
             >
-              <span className="truncate font-extrabold">Sticker (WebP)</span>
-              <span className="ml-1 flex items-center gap-1 text-[10px] text-[#3155E8]">
+              <span className="truncate">Sticker (WebP)</span>
+              <span className="ml-1 flex items-center gap-1 text-[10px] font-medium text-slate-500">
                 {formatKb(bundle.stickerWebp.size)}
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5 text-slate-600" />
               </span>
             </button>
           </div>
@@ -378,58 +396,64 @@ export function ExportDeliveryStep({
             <button
               type="button"
               onClick={() => setShowChannelModal(true)}
-              className="neo-btn flex w-full items-center justify-center gap-2 rounded-xl bg-[#FFD43B] px-4 py-2.5 text-xs text-[#17172D]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100"
             >
-              <Radio className="h-4 w-4 text-[#075E54]" />
+              <Radio className="h-4 w-4 text-emerald-700" />
               Post to WhatsApp Channel & Forward
             </button>
           )}
 
           {/* Collapsible Extra Files & Technical Details */}
-          <div className="rounded-2xl border-2 border-dashed border-[#17172D]/35 bg-[#FFF9EC]/70">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60">
             <button
               type="button"
               onClick={() => setShowExtraFiles((v) => !v)}
               aria-expanded={showExtraFiles}
-              className="flex w-full items-center justify-between px-3.5 py-2 text-xs font-extrabold text-[#17172D]"
+              className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100/70"
             >
               <span className="inline-flex items-center gap-1.5">
-                <Package className="h-3.5 w-3.5 text-[#3155E8]" />
+                <Package className="h-3.5 w-3.5 text-slate-500" />
                 {t.extraFilesBtn}
               </span>
               <ChevronDown
-                className={`h-4 w-4 transition-transform ${
+                className={`h-4 w-4 text-slate-500 transition-transform ${
                   showExtraFiles ? "rotate-180" : ""
                 }`}
               />
             </button>
 
             {showExtraFiles && (
-              <div className="space-y-2 border-t-2 border-dashed border-[#17172D]/20 p-3">
+              <div className="space-y-2 border-t border-slate-200 p-3">
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => downloadBlob(bundle.audioOgg, "audio.ogg")}
-                    className="neo-btn flex items-center justify-between rounded-xl bg-white px-2.5 py-1.5 text-[11px] text-[#17172D]"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
                   >
                     <span>audio.ogg</span>
-                    <span>{formatKb(bundle.audioOgg.size)}</span>
+                    <span className="text-slate-500">
+                      {formatKb(bundle.audioOgg.size)}
+                    </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => downloadBlob(bundle.audioMp3, "audio.mp3")}
-                    className="neo-btn flex items-center justify-between rounded-xl bg-white px-2.5 py-1.5 text-[11px] text-[#17172D]"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
                   >
                     <span>audio.mp3</span>
-                    <span>{formatKb(bundle.audioMp3.size)}</span>
+                    <span className="text-slate-500">
+                      {formatKb(bundle.audioMp3.size)}
+                    </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => downloadBlob(bundle.coverJpg, "cover.jpg")}
-                    className="neo-btn flex items-center justify-between rounded-xl bg-white px-2.5 py-1.5 text-[11px] text-[#17172D]"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
                   >
                     <span>cover.jpg</span>
-                    <span>{formatKb(bundle.coverJpg.size)}</span>
+                    <span className="text-slate-500">
+                      {formatKb(bundle.coverJpg.size)}
+                    </span>
                   </button>
                   {bundle.stickerWebpExperimental && (
                     <button
@@ -440,24 +464,24 @@ export function ExportDeliveryStep({
                           "experimental-exif-sticker.webp"
                         )
                       }
-                      className="neo-btn flex items-center justify-between rounded-xl bg-[#FFD43B]/35 px-2.5 py-1.5 text-[11px] text-[#17172D]"
+                      className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
                     >
                       <span>EXIF WebP</span>
-                      <span>
+                      <span className="text-slate-500">
                         {formatKb(bundle.stickerWebpExperimental.size)}
                       </span>
                     </button>
                   )}
                 </div>
 
-                <div className="rounded-xl border border-[#17172D]/25 bg-white p-2 text-[10px] text-[#17172D]/80">
-                  <div className="flex items-center gap-1 font-extrabold text-[#17172D]">
-                    <CheckCircle2 className="h-3 w-3 text-[#075E54]" />
+                <div className="rounded-lg border border-slate-200 bg-white p-2 text-[10px] text-slate-600">
+                  <div className="flex items-center gap-1 font-semibold text-slate-800">
+                    <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                     WebP ({bundle.webpFpsUsed}fps, Q{bundle.webpQualityUsed}) •
                     EXIF 0x5741:{" "}
                     {bundle.metadataVerified ? "Verified" : "Partial"}
                   </div>
-                  <p className="mt-0.5 truncate font-mono">
+                  <p className="mt-0.5 truncate font-mono text-slate-500">
                     sound-sha256: {bundle.soundSha256Base64}
                   </p>
                 </div>
