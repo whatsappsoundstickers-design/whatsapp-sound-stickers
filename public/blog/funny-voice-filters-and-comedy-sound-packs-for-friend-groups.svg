@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="t10 d10">
+  <title id="t10">Comedy Voice Filters and Friend Group Sound Packs Diagram</title>
+  <desc id="d10">Creative guide diagram showing Chipmunk, Deep, and Echo Web Audio filters paired with 1.5s to 3s punchlines and Favorite tray sharing.</desc>
+  <defs><style>.label{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#17172D}.muted{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#475569}</style></defs>
+  <rect width="880" height="420" rx="20" fill="#FFFDF8"/>
+  <rect x="16" y="16" width="848" height="388" rx="16" fill="#FFF9EC" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="200" y="34" width="480" height="32" rx="16" fill="#FFD43B" stroke="#17172D" stroke-width="2"/>
+  <text x="440" y="55" text-anchor="middle" class="label" font-size="13" font-weight="800">CHIPMUNK • DEEP • ECHO DSP FILTERS FOR GROUP PACKS</text>
+  <text x="440" y="96" text-anchor="middle" class="label" font-size="21" font-weight="800">Make Funny Voice Stickers Friends Add to Favorites</text>
+
+  <rect x="44" y="128" width="248" height="224" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <text x="64" y="158" class="label" font-size="15" font-weight="800">Voice Pitch DSP Modes</text>
+  <rect x="64" y="176" width="208" height="36" rx="9" fill="#FFF3D6"/>
+  <text x="168" y="199" text-anchor="middle" class="label" font-size="12" font-weight="700">Normal — Crisp Raw Catchphrase</text>
+  <rect x="64" y="220" width="208" height="36" rx="9" fill="#FFEBF3"/>
+  <text x="168" y="243" text-anchor="middle" class="label" font-size="12" font-weight="700">Chipmunk — Hyper High Pitch</text>
+  <rect x="64" y="264" width="208" height="36" rx="9" fill="#EEF2FF"/>
+  <text x="168" y="287" text-anchor="middle" class="label" font-size="12" font-weight="700">Deep — Bass Meme Punchline</text>
+  <rect x="64" y="308" width="208" height="32" rx="9" fill="#EAFBF1"/>
+  <text x="168" y="328" text-anchor="middle" class="label" font-size="12" font-weight="700">Echo — Dramatic Room Tail</text>
+
+  <rect x="316" y="128" width="248" height="224" rx="16" fill="#3155E8" stroke="#17172D" stroke-width="2.5"/>
+  <text x="336" y="158" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="15" font-weight="800">Winning Pack Timing</text>
+  <rect x="336" y="178" width="208" height="50" rx="10" fill="#FFFFFF"/>
+  <text x="440" y="199" text-anchor="middle" class="label" font-size="12" font-weight="800">1.5s – 3.0s Quick Laughs</text>
+  <text x="440" y="216" text-anchor="middle" class="muted" font-size="11">High Replay • Top WebP Quality</text>
+  <rect x="336" y="238" width="208" height="50" rx="10" fill="#FFF9EC"/>
+  <text x="440" y="259" text-anchor="middle" class="label" font-size="12" font-weight="800">5.0s – 10.0s Voice Notes</text>
+  <text x="440" y="276" text-anchor="middle" class="muted" font-size="11">Export MP4 + OGG For Dialogues</text>
+  <rect x="336" y="298" width="208" height="38" rx="10" fill="#FFD43B"/>
+  <text x="440" y="322" text-anchor="middle" class="label" font-size="11" font-weight="800">Volume Boost Up to 200%</text>
+
+  <rect x="588" y="128" width="248" height="224" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <text x="608" y="158" class="label" font-size="15" font-weight="800">Friend Sharing Loop</text>
+  <rect x="608" y="178" width="208" height="50" rx="10" fill="#D9FDD3" stroke="#17172D" stroke-width="1.5"/>
+  <text x="712" y="199" text-anchor="middle" class="label" font-size="12" font-weight="800">Pet Selfies + Inside Jokes</text>
+  <text x="712" y="216" text-anchor="middle" class="muted" font-size="11">Original Voice Beats Reposts</text>
+  <rect x="608" y="238" width="208" height="50" rx="10" fill="#FFF9EC" stroke="#17172D" stroke-width="1.5"/>
+  <text x="712" y="259" text-anchor="middle" class="label" font-size="12" font-weight="800">Caption + Bounce Motion</text>
+  <text x="712" y="276" text-anchor="middle" class="muted" font-size="11">Readable Even While Muted</text>
+  <rect x="608" y="298" width="208" height="38" rx="10" fill="#FFEBF3"/>
+  <text x="712" y="322" text-anchor="middle" class="label" font-size="11" font-weight="700">Tap → Add to Favorites Tray</text>
+
+  <text x="440" y="386" text-anchor="middle" class="muted" font-size="12" font-weight="600">www.whatsappsoundstickers.com — Original Comedy Sound Packs Guide</text>
+</svg>

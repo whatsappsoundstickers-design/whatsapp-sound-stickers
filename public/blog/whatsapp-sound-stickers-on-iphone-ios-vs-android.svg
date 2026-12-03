@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="t6 d6">
+  <title id="t6">WhatsApp Sound Stickers on iPhone iOS vs Android Compatibility</title>
+  <desc id="d6">Side-by-side diagram comparing iPhone Safari iOS sharing and mute-switch behavior with Android Chrome and Sticker Maker pipelines.</desc>
+  <defs><style>.label{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#17172D}.muted{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#475569}</style></defs>
+  <rect width="880" height="420" rx="20" fill="#FFFDF8"/>
+  <rect x="16" y="16" width="848" height="388" rx="16" fill="#FFF9EC" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="205" y="34" width="470" height="32" rx="16" fill="#A8E6C2" stroke="#17172D" stroke-width="2"/>
+  <text x="440" y="55" text-anchor="middle" class="label" font-size="13" font-weight="800">IPHONE iOS SAFARI VS ANDROID CHROME AUDIO STICKERS</text>
+  <text x="440" y="96" text-anchor="middle" class="label" font-size="21" font-weight="800">Why Audio Stickers Behave Differently on iOS &amp; Android</text>
+
+  <rect x="44" y="128" width="380" height="224" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="64" y="146" width="160" height="26" rx="13" fill="#EEF2FF" stroke="#3155E8" stroke-width="1.5"/>
+  <text x="144" y="164" text-anchor="middle" class="label" font-size="11" font-weight="800">IPHONE (iOS / SAFARI)</text>
+  <text x="64" y="198" class="label" font-size="16" font-weight="800">Key iOS Quirks &amp; Fixes</text>
+  <text x="64" y="224" class="muted" font-size="12">• Silent / Ring switch often mutes stickers</text>
+  <text x="64" y="248" class="muted" font-size="12">• Safari blocks audio playback if muted</text>
+  <text x="64" y="272" class="muted" font-size="12">• Share sticker.mp4 via iOS Share Sheet</text>
+  <text x="64" y="296" class="muted" font-size="12">• Tap speaker badge explicitly to unmute</text>
+  <rect x="64" y="312" width="340" height="26" rx="8" fill="#FFD43B"/>
+  <text x="234" y="329" text-anchor="middle" class="label" font-size="11" font-weight="800">Reliable iPhone Share: sticker.mp4 + Unmuted Volume</text>
+
+  <rect x="456" y="128" width="380" height="224" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="476" y="146" width="175" height="26" rx="13" fill="#D9FDD3" stroke="#075E54" stroke-width="1.5"/>
+  <text x="563" y="164" text-anchor="middle" class="label" font-size="11" font-weight="800">ANDROID (CHROME / TRAY)</text>
+  <text x="476" y="198" class="label" font-size="16" font-weight="800">Key Android Capabilities</text>
+  <text x="476" y="224" class="muted" font-size="12">• Reads WebP + paired OGG cleanly</text>
+  <text x="476" y="248" class="muted" font-size="12">• Routes sound to phone Media Volume</text>
+  <text x="476" y="272" class="muted" font-size="12">• Share MP4 directly to group threads</text>
+  <text x="476" y="296" class="muted" font-size="12">• Save to Favorites tray for instant reuse</text>
+  <rect x="476" y="312" width="340" height="26" rx="8" fill="#A8E6C2"/>
+  <text x="646" y="329" text-anchor="middle" class="label" font-size="11" font-weight="800">Mixed Groups: Send MP4 Alongside WebP + OGG</text>
+
+  <text x="440" y="386" text-anchor="middle" class="muted" font-size="12" font-weight="600">www.whatsappsoundstickers.com — Cross-Platform iOS &amp; Android Guide</text>
+</svg>

@@ -1,3 +1,6 @@
+import { BLOG_ARTICLES_PACK_A } from "./blog-articles-pack-a.ts";
+import { BLOG_ARTICLES_PACK_B } from "./blog-articles-pack-b.ts";
+
 export type FaqCategory =
   | "Studio Basics"
   | "Audio & Effects"
@@ -821,4 +824,6 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "troubleshooting-whatsapp-sticker-audio-sync-and-export-errors",
     ],
   },
+  ...BLOG_ARTICLES_PACK_A,
+  ...BLOG_ARTICLES_PACK_B,
 ];
