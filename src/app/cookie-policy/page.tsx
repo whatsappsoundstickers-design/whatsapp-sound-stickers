@@ -76,6 +76,19 @@ export default function CookiePolicyPage() {
             </tr>
             <tr>
               <td className="px-4 py-2.5 font-semibold">
+                Google Tag Manager (<code>GTM-WC26L69Q</code>)
+              </td>
+              <td className="px-4 py-2.5 font-semibold">
+                Tag Management &amp; Analytics (Consent-Gated)
+              </td>
+              <td className="px-4 py-2.5">
+                Loads inside the document header after Consent Mode v2 defaults
+                to coordinate consented site analytics and measurement tags
+                without accessing your browser media files.
+              </td>
+            </tr>
+            <tr>
+              <td className="px-4 py-2.5 font-semibold">
                 Google AdSense Cookies
               </td>
               <td className="px-4 py-2.5 font-semibold">

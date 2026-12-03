@@ -49,6 +49,12 @@ gtag('consent', 'default', {
 });
 `.trim();
 
+const GOOGLE_TAG_INIT_SCRIPT = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+gtag('js', new Date());
+`.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
   title: {
@@ -105,6 +111,13 @@ export default function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{ __html: CONSENT_MODE_INIT_SCRIPT }}
+        />
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-WC26L69Q"
+        />
+        <script
+          dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_INIT_SCRIPT }}
         />
         {VALID_ADSENSE_CLIENT_ID && (
           <script
