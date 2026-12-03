@@ -40,6 +40,37 @@ let sock = null;
 let whatsappConnected = false;
 let resolvedChannelJid = CHANNEL_JID;
 let latestQrString = null;
+let lastQrUpdatedAt = null;
+let sessionStatus = "starting";
+let lastStatusDetail = "Initializing WhatsApp session...";
+let sessionGeneration = 0;
+let reconnectTimer = null;
+
+function clearAuthStateDirectory(authDir) {
+  if (!fs.existsSync(authDir)) return;
+  for (const entry of fs.readdirSync(authDir)) {
+    fs.rmSync(path.join(authDir, entry), { recursive: true, force: true });
+  }
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function scheduleSessionRestart(delayMs = 4000) {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+  }
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    void startWhatsAppOperatorSession();
+  }, delayMs);
+}
 
 async function resolveChannelJidFromInvite() {
   if (resolvedChannelJid || !CHANNEL_URL || !sock) return;
@@ -62,45 +93,127 @@ async function resolveChannelJidFromInvite() {
 }
 
 async function startWhatsAppOperatorSession() {
-  fs.mkdirSync(AUTH_DIR, { recursive: true });
-  const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
-  const { version } = await fetchLatestBaileysVersion();
+  const myGen = ++sessionGeneration;
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
 
-  sock = makeWASocket({
-    version,
-    auth: state,
-    printQRInTerminal: false,
-    browser: ["SoundStickersPublisher", "Chrome", "1.0.0"],
-  });
-
-  sock.ev.on("creds.update", saveCreds);
-
-  sock.ev.on("connection.update", (update) => {
-    const { connection, lastDisconnect, qr } = update;
-    if (qr) {
-      latestQrString = qr;
-      console.log(
-        "\n[Operator Setup] Scan QR via /qr?secret=<CHANNEL_WORKER_SECRET> or below:"
-      );
-      qrcodeTerminal.generate(qr, { small: true });
+  if (sock) {
+    try {
+      sock.end?.(undefined);
+    } catch {
+      // Ignore cleanup errors on previous socket
     }
-    if (connection === "open") {
-      latestQrString = null;
-      whatsappConnected = true;
-      console.log("[Operator Worker] WhatsApp session connected.");
-      void resolveChannelJidFromInvite();
-    } else if (connection === "close") {
-      whatsappConnected = false;
-      const code = lastDisconnect?.error?.output?.statusCode;
-      const shouldReconnect = code !== DisconnectReason.loggedOut;
+    sock = null;
+  }
+
+  whatsappConnected = false;
+  sessionStatus = "starting";
+  lastStatusDetail = "Loading WhatsApp session credentials...";
+
+  try {
+    fs.mkdirSync(AUTH_DIR, { recursive: true });
+    const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+    const versionInfo = await fetchLatestBaileysVersion().catch((err) => {
       console.warn(
-        `[Operator Worker] Disconnected (code=${code}). Reconnect=${shouldReconnect}`
+        "[Operator Worker] fetchLatestBaileysVersion fallback:",
+        err?.message || err
       );
-      if (shouldReconnect) {
-        setTimeout(() => void startWhatsAppOperatorSession(), 4000);
-      }
+      return null;
+    });
+
+    if (myGen !== sessionGeneration) return;
+
+    const socketOptions = {
+      auth: state,
+      printQRInTerminal: false,
+      browser: ["SoundStickersPublisher", "Chrome", "1.0.0"],
+    };
+    if (Array.isArray(versionInfo?.version)) {
+      socketOptions.version = versionInfo.version;
     }
-  });
+
+    const activeSock = makeWASocket(socketOptions);
+    sock = activeSock;
+
+    activeSock.ev.on("creds.update", () => {
+      if (myGen !== sessionGeneration) return;
+      void saveCreds();
+    });
+
+    activeSock.ev.on("connection.update", (update) => {
+      if (myGen !== sessionGeneration) return;
+      const { connection, lastDisconnect, qr } = update;
+      if (qr) {
+        latestQrString = qr;
+        lastQrUpdatedAt = new Date().toISOString();
+        sessionStatus = "qr_ready";
+        lastStatusDetail = "Scan QR code with WhatsApp Linked Devices.";
+        console.log(
+          "\n[Operator Setup] Scan QR via /qr?secret=<CHANNEL_WORKER_SECRET> or below:"
+        );
+        qrcodeTerminal.generate(qr, { small: true });
+      }
+      if (connection === "open") {
+        latestQrString = null;
+        lastQrUpdatedAt = null;
+        whatsappConnected = true;
+        sessionStatus = "connected";
+        lastStatusDetail = "WhatsApp session connected.";
+        console.log("[Operator Worker] WhatsApp session connected.");
+        void resolveChannelJidFromInvite();
+      } else if (connection === "close") {
+        whatsappConnected = false;
+        const code = lastDisconnect?.error?.output?.statusCode;
+        const rawErrMsg =
+          lastDisconnect?.error?.message ||
+          lastDisconnect?.error?.output?.payload?.message ||
+          "";
+        const shouldClearAuth =
+          code === DisconnectReason.loggedOut ||
+          code === DisconnectReason.badSession ||
+          code === DisconnectReason.multideviceMismatch;
+
+        if (shouldClearAuth) {
+          latestQrString = null;
+          clearAuthStateDirectory(AUTH_DIR);
+          sessionStatus = "reconnecting";
+          lastStatusDetail = `Session cleared after disconnect (code=${code}); generating fresh QR...`;
+          console.warn(
+            `[Operator Worker] Disconnected (code=${code}). Cleared stale auth state; regenerating fresh QR in 2s.`
+          );
+          scheduleSessionRestart(2000);
+        } else {
+          sessionStatus = "reconnecting";
+          lastStatusDetail = `Disconnected (code=${code ?? "unknown"}${rawErrMsg ? `: ${rawErrMsg}` : ""}); reconnecting in 4s...`;
+          console.warn(
+            `[Operator Worker] Disconnected (code=${code}). Reconnecting in 4s.`
+          );
+          scheduleSessionRestart(4000);
+        }
+      }
+    });
+  } catch (err) {
+    if (myGen !== sessionGeneration) return;
+    whatsappConnected = false;
+    latestQrString = null;
+    sessionStatus = "error";
+    lastStatusDetail = `Startup error: ${err?.message || String(err)}`;
+    console.error("[Operator Worker] Session startup failed:", err);
+    scheduleSessionRestart(5000);
+  }
+}
+
+function resetWhatsAppOperatorSession() {
+  latestQrString = null;
+  lastQrUpdatedAt = null;
+  whatsappConnected = false;
+  clearAuthStateDirectory(AUTH_DIR);
+  sessionStatus = "starting";
+  lastStatusDetail = "Cleared saved auth files; generating fresh QR...";
+  console.log("[Operator Worker] Manual session reset requested; regenerating QR.");
+  void startWhatsAppOperatorSession();
 }
 
 function timingSafeMatch(aStr, bStr) {
@@ -282,6 +395,10 @@ const server = http.createServer(async (req, res) => {
       JSON.stringify({
         ok: true,
         whatsappConnected,
+        sessionStatus,
+        hasQr: Boolean(latestQrString),
+        lastQrUpdatedAt,
+        lastStatusDetail,
         channelJidConfigured: Boolean(resolvedChannelJid),
         channelUrl: CHANNEL_URL || null,
         queue: publishQueue.getHealthStats(),
@@ -290,8 +407,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Clean browser-scannable QR page protected by CHANNEL_WORKER_SECRET
-  if (req.method === "GET" && reqUrl.pathname === "/qr") {
+  // Clean browser-scannable QR & reset page protected by CHANNEL_WORKER_SECRET
+  if (
+    (req.method === "GET" || req.method === "POST") &&
+    (reqUrl.pathname === "/qr" || reqUrl.pathname === "/qr/reset")
+  ) {
     const provided = reqUrl.searchParams.get("secret") || "";
     if (!timingSafeMatch(provided, WORKER_SECRET)) {
       res.setHeader("Content-Type", "text/plain");
@@ -300,17 +420,51 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    const wantsReset =
+      reqUrl.pathname === "/qr/reset" || reqUrl.searchParams.get("reset") === "1";
+
+    if (wantsReset) {
+      resetWhatsAppOperatorSession();
+      if (req.method === "POST") {
+        res.setHeader("Content-Type", "application/json");
+        res.writeHead(200);
+        res.end(
+          JSON.stringify({
+            ok: true,
+            sessionStatus,
+            lastStatusDetail,
+          })
+        );
+        return;
+      }
+      res.writeHead(302, {
+        Location: `/qr?secret=${encodeURIComponent(provided)}`,
+      });
+      res.end();
+      return;
+    }
+
+    const resetButtonHtml = `
+      <form method="GET" action="/qr" style="margin-top:20px">
+        <input type="hidden" name="secret" value="${escapeHtml(provided)}" />
+        <input type="hidden" name="reset" value="1" />
+        <button type="submit" style="padding:10px 18px;border:2px solid #17172D;border-radius:10px;background:#FFD13B;color:#17172D;font-weight:700;cursor:pointer">
+          Reset Auth &amp; Generate Fresh QR
+        </button>
+      </form>
+    `;
+
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.writeHead(200);
     if (whatsappConnected) {
       res.end(
-        `<html><body style="font-family:sans-serif;text-align:center;padding:40px;background:#FFF9EC;color:#17172D"><h2>WhatsApp Connected!</h2><p>Channel JID: <code>${resolvedChannelJid || "pending"}</code></p></body></html>`
+        `<html><body style="font-family:sans-serif;text-align:center;padding:40px;background:#FFF9EC;color:#17172D"><h2>WhatsApp Connected!</h2><p>Channel JID: <code>${escapeHtml(resolvedChannelJid || "pending")}</code></p><p>${escapeHtml(lastStatusDetail)}</p>${resetButtonHtml}</body></html>`
       );
       return;
     }
     if (!latestQrString) {
       res.end(
-        `<html><head><meta http-equiv="refresh" content="3"></head><body style="font-family:sans-serif;text-align:center;padding:40px;background:#FFF9EC;color:#17172D"><h2>Waiting for QR code...</h2><p>Refreshing automatically every 3 seconds.</p></body></html>`
+        `<html><head><meta http-equiv="refresh" content="3"></head><body style="font-family:sans-serif;text-align:center;padding:40px;background:#FFF9EC;color:#17172D"><h2>Waiting for QR code...</h2><p>Status: <strong>${escapeHtml(sessionStatus)}</strong> — ${escapeHtml(lastStatusDetail)}</p><p>Refreshing automatically every 3 seconds.</p>${resetButtonHtml}</body></html>`
       );
       return;
     }
@@ -320,7 +474,7 @@ const server = http.createServer(async (req, res) => {
       margin: 2,
     });
     res.end(
-      `<html><head><meta http-equiv="refresh" content="15"></head><body style="font-family:sans-serif;text-align:center;padding:32px;background:#FFF9EC;color:#17172D"><h2>Scan with WhatsApp → Linked Devices</h2><div style="display:inline-block;background:#fff;padding:16px;border:3px solid #17172D;border-radius:16px">${svg}</div><p>Refreshes every 15s until connected.</p></body></html>`
+      `<html><head><meta http-equiv="refresh" content="15"></head><body style="font-family:sans-serif;text-align:center;padding:32px;background:#FFF9EC;color:#17172D"><h2>Scan with WhatsApp → Linked Devices</h2><div style="display:inline-block;background:#fff;padding:16px;border:3px solid #17172D;border-radius:16px">${svg}</div><p>Updated: ${escapeHtml(lastQrUpdatedAt || "just now")} • Refreshes every 15s until connected.</p>${resetButtonHtml}</body></html>`
     );
     return;
   }
