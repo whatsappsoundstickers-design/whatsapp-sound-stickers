@@ -25,6 +25,10 @@ import {
 } from "../whatsapp/channel-publisher.ts";
 import { computeMotionTransform } from "../canvas/motion.ts";
 import {
+  computeCropPercentages,
+  computeSquareCropRect,
+} from "../canvas/crop.ts";
+import {
   LOCALE_META,
   SUPPORTED_LOCALES,
   getLocalePath,
@@ -362,4 +366,33 @@ test("Video audio detection distinguishes audible waveforms from silent tracks a
   assert.equal(inferAudioFileExtension("iphone.mov", "video/quicktime"), "mov");
   assert.equal(inferAudioFileExtension("voice.m4a", "audio/mp4"), "m4a");
   assert.equal(inferAudioFileExtension("recording.ogg", "audio/ogg"), "ogg");
+});
+
+test("Square crop math bounds square coordinates inside arbitrary portrait/landscape dimensions", () => {
+  const portraitCenter = computeSquareCropRect(540, 960, {
+    x: 0.5,
+    y: 0.5,
+    size: 1,
+  });
+  assert.equal(portraitCenter.cropSizePx, 540);
+  assert.equal(portraitCenter.cropX, 0);
+  assert.equal(portraitCenter.cropY, 210);
+
+  const portraitZoomBottom = computeSquareCropRect(540, 960, {
+    x: 1,
+    y: 1,
+    size: 0.5,
+  });
+  assert.equal(portraitZoomBottom.cropSizePx, 270);
+  assert.equal(portraitZoomBottom.cropX, 270);
+  assert.equal(portraitZoomBottom.cropY, 690);
+  assert.ok(portraitZoomBottom.cropX + portraitZoomBottom.cropSizePx <= 540);
+  assert.ok(portraitZoomBottom.cropY + portraitZoomBottom.cropSizePx <= 960);
+
+  const pct = computeCropPercentages(1000, 500, { x: 0.5, y: 0.5, size: 1 });
+  assert.equal(pct.boxWidthPct, 50);
+  assert.equal(pct.boxHeightPct, 100);
+  assert.equal(pct.boxLeftPct, 25);
+  assert.equal(pct.imgWidthPct, 200);
+  assert.equal(pct.imgLeftPct, -50);
 });

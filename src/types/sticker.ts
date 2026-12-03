@@ -12,6 +12,15 @@ export type BackgroundStyle =
 
 export type CropMode = "contain" | "cover";
 
+export interface SquareCropBox {
+  /** Offset ratio along horizontal slack [0..1], 0.5 = centered */
+  x: number;
+  /** Offset ratio along vertical slack [0..1], 0.5 = centered */
+  y: number;
+  /** Square size ratio relative to min(width, height) in [0.25..1] */
+  size: number;
+}
+
 export type MotionPreset =
   | "none"
   | "bounce"
@@ -92,6 +101,7 @@ export interface StickerProjectSettings {
   voiceEffect: VoiceEffect;
   background: BackgroundStyle;
   cropMode: CropMode;
+  cropBox?: SquareCropBox;
   motionPreset: MotionPreset;
   caption: string;
   captionPosition: "top" | "bottom";

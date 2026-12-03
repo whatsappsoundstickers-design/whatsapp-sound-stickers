@@ -529,7 +529,11 @@ export function ExportDeliveryStep({
       {showChannelModal && bundle && (
         <ChannelPublishModal
           bundle={bundle}
-          defaultTitle={settings.caption || "My Sound Sticker"}
+          defaultTitle={
+            settings.packName && settings.packName !== "My Sound Stickers"
+              ? settings.packName
+              : settings.caption || "My Sound Sticker"
+          }
           defaultEmojis={settings.emojis}
           onStatusUpdate={(nextStatus) =>
             setChannelStatus({

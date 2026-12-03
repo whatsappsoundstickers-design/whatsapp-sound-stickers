@@ -144,16 +144,16 @@ export function HeroSection() {
           </div>
 
           {/* 3 Clean friendly badges */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className="sketch-badge gap-1.5 bg-[#FFD43B] px-3 py-1 text-xs font-extrabold text-[#17172D]">
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            <span className="sketch-badge gap-1.5 bg-[#FFD43B] px-2.5 py-1 text-[11px] font-extrabold text-[#17172D]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               {t.trustNoSignup}
             </span>
-            <span className="sketch-badge gap-1.5 bg-[#A8E6C2] px-3 py-1 text-xs font-extrabold text-[#17172D]">
+            <span className="sketch-badge gap-1.5 bg-[#A8E6C2] px-2.5 py-1 text-[11px] font-extrabold text-[#17172D]">
               <Lock className="h-3.5 w-3.5" />
               {t.trustPrivate}
             </span>
-            <span className="sketch-badge gap-1.5 bg-[#F45C9A] px-3 py-1 text-xs font-extrabold text-white">
+            <span className="sketch-badge gap-1.5 bg-[#F45C9A] px-2.5 py-1 text-[11px] font-extrabold text-white">
               {t.trustDuration}
             </span>
           </div>

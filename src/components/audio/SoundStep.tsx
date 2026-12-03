@@ -34,6 +34,8 @@ interface SoundStepProps {
   selectedPresetId: string | null;
   videoAudio?: AudioInput | null;
   onSelectAudio: (audio: AudioInput, presetId?: string | null) => void;
+  forcedTab?: SoundTab;
+  hideHeadingAndTabs?: boolean;
   onBackStep?: () => void;
   onNextStep?: () => void;
 }
@@ -45,11 +47,14 @@ export function SoundStep({
   selectedPresetId,
   videoAudio = null,
   onSelectAudio,
+  forcedTab,
+  hideHeadingAndTabs = false,
   onBackStep,
   onNextStep,
 }: SoundStepProps) {
   const { t } = useI18n();
-  const [tab, setTab] = useState<SoundTab>("library");
+  const [internalTab, setInternalTab] = useState<SoundTab>("library");
+  const tab = forcedTab ?? internalTab;
   const [category, setCategory] = useState<SoundCategory | "All">("All");
   const [query, setQuery] = useState("");
   const [previewingId, setPreviewingId] = useState<string | null>(null);
@@ -285,17 +290,19 @@ export function SoundStep({
 
   return (
     <div className="min-w-0 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-[var(--font-display)] text-base font-bold text-[#17172D]">
-          {t.step2Title}
-        </h3>
-        {selectedAudio && (
-          <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#17172D]/10 bg-[#A8E6C2]/55 px-2.5 py-0.5 text-xs font-bold text-[#17172D]">
-            <Check className="h-3.5 w-3.5 shrink-0 text-[#075E54]" />
-            <span className="truncate">{selectedAudio.name}</span>
-          </span>
-        )}
-      </div>
+      {!hideHeadingAndTabs && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-[var(--font-display)] text-base font-bold text-[#17172D]">
+            {t.step2Title}
+          </h3>
+          {selectedAudio && (
+            <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#17172D]/10 bg-[#A8E6C2]/55 px-2.5 py-0.5 text-xs font-bold text-[#17172D]">
+              <Check className="h-3.5 w-3.5 shrink-0 text-[#075E54]" />
+              <span className="truncate">{selectedAudio.name}</span>
+            </span>
+          )}
+        </div>
+      )}
 
       {videoAudio && (
         <div
@@ -381,57 +388,59 @@ export function SoundStep({
       )}
 
       {/* Segmented Source Tabs */}
-      <div
-        role="tablist"
-        aria-label="Sound source tabs"
-        className="grid min-w-0 grid-cols-3 gap-1 rounded-xl border border-[#17172D]/10 bg-[#FFF9EC] p-1"
-      >
-        <button
-          role="tab"
-          type="button"
-          aria-selected={tab === "library"}
-          onClick={() => setTab("library")}
-          className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs transition-all sm:gap-1.5 sm:px-3 sm:text-sm ${
-            tab === "library"
-              ? "bg-white font-semibold text-[#17172D] shadow-xs"
-              : "font-medium text-slate-600 hover:text-[#17172D]"
-          }`}
+      {!hideHeadingAndTabs && (
+        <div
+          role="tablist"
+          aria-label="Sound source tabs"
+          className="grid min-w-0 grid-cols-3 gap-1 rounded-xl border border-[#17172D]/10 bg-[#FFF9EC] p-1"
         >
-          <Music className="h-3.5 w-3.5 shrink-0" />
-          <span className="sm:hidden">Sounds</span>
-          <span className="hidden truncate sm:inline">Soundboard</span>
-        </button>
+          <button
+            role="tab"
+            type="button"
+            aria-selected={tab === "library"}
+            onClick={() => setInternalTab("library")}
+            className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs transition-all sm:gap-1.5 sm:px-3 sm:text-sm ${
+              tab === "library"
+                ? "bg-white font-semibold text-[#17172D] shadow-xs"
+                : "font-medium text-slate-600 hover:text-[#17172D]"
+            }`}
+          >
+            <Music className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">Sounds</span>
+            <span className="hidden truncate sm:inline">Soundboard</span>
+          </button>
 
-        <button
-          role="tab"
-          type="button"
-          aria-selected={tab === "upload"}
-          onClick={() => setTab("upload")}
-          className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs transition-all sm:gap-1.5 sm:px-3 sm:text-sm ${
-            tab === "upload"
-              ? "bg-white font-semibold text-[#17172D] shadow-xs"
-              : "font-medium text-slate-600 hover:text-[#17172D]"
-          }`}
-        >
-          <FileAudio className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">Upload</span>
-        </button>
+          <button
+            role="tab"
+            type="button"
+            aria-selected={tab === "upload"}
+            onClick={() => setInternalTab("upload")}
+            className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs transition-all sm:gap-1.5 sm:px-3 sm:text-sm ${
+              tab === "upload"
+                ? "bg-white font-semibold text-[#17172D] shadow-xs"
+                : "font-medium text-slate-600 hover:text-[#17172D]"
+            }`}
+          >
+            <FileAudio className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Upload</span>
+          </button>
 
-        <button
-          role="tab"
-          type="button"
-          aria-selected={tab === "record"}
-          onClick={() => setTab("record")}
-          className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs transition-all sm:gap-1.5 sm:px-3 sm:text-sm ${
-            tab === "record"
-              ? "bg-white font-semibold text-[#17172D] shadow-xs"
-              : "font-medium text-slate-600 hover:text-[#17172D]"
-          }`}
-        >
-          <Mic className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">Record</span>
-        </button>
-      </div>
+          <button
+            role="tab"
+            type="button"
+            aria-selected={tab === "record"}
+            onClick={() => setInternalTab("record")}
+            className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs transition-all sm:gap-1.5 sm:px-3 sm:text-sm ${
+              tab === "record"
+                ? "bg-white font-semibold text-[#17172D] shadow-xs"
+                : "font-medium text-slate-600 hover:text-[#17172D]"
+            }`}
+          >
+            <Mic className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Record</span>
+          </button>
+        </div>
+      )}
 
       {/* Tab 1: Interactive Audio Track Cards + Category Dropdown */}
       {tab === "library" && (

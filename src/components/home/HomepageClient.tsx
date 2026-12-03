@@ -105,7 +105,10 @@ export function HomepageClient() {
       </section>
 
       {/* How it works */}
-      <section className="border-t-[3px] border-[#17172D] bg-white py-12">
+      <section
+        id="how-it-works"
+        className="scroll-mt-20 border-t-[3px] border-[#17172D] bg-white py-12"
+      >
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="text-center">
             <h2 className="font-[var(--font-display)] text-3xl font-extrabold text-[#17172D] sm:text-4xl">

@@ -5,10 +5,12 @@ import {
   CropMode,
   ExportBundle,
   MotionPreset,
+  SquareCropBox,
   StickerProjectSettings,
   VisualInput,
 } from "@/types/sticker";
 import { computeMotionTransform } from "@/lib/canvas/motion";
+import { computeSquareCropRect } from "@/lib/canvas/crop";
 import {
   buildFfmpegAudioFilter,
   renderProcessedAudioWav,
@@ -269,6 +271,7 @@ async function renderCaptionOverlayPng(
 async function renderSquareCanvasFrame(params: {
   visual: VisualInput;
   cropMode: CropMode;
+  cropBox?: SquareCropBox;
   bgCss: string | null;
   caption: string;
   captionPosition: "top" | "bottom";
@@ -330,15 +333,6 @@ async function renderSquareCanvasFrame(params: {
     drawSource = img;
   }
 
-  const scale =
-    params.cropMode === "cover"
-      ? Math.max(512 / srcW, 512 / srcH)
-      : Math.min(512 / srcW, 512 / srcH);
-  const drawW = srcW * scale;
-  const drawH = srcH * scale;
-  const dx = (512 - drawW) / 2;
-  const dy = (512 - drawH) / 2;
-
   const transform =
     params.motionPreset && params.motionPreset !== "none"
       ? computeMotionTransform(params.motionPreset, params.cycleT || 0)
@@ -351,7 +345,21 @@ async function renderSquareCanvasFrame(params: {
     ctx.scale(transform.scale, transform.scale);
     ctx.translate(-256, -256);
   }
-  ctx.drawImage(drawSource, dx, dy, drawW, drawH);
+  if (params.cropMode === "cover") {
+    const { cropX, cropY, cropSizePx } = computeSquareCropRect(
+      srcW,
+      srcH,
+      params.cropBox
+    );
+    ctx.drawImage(drawSource, cropX, cropY, cropSizePx, cropSizePx, 0, 0, 512, 512);
+  } else {
+    const scale = Math.min(512 / srcW, 512 / srcH);
+    const drawW = srcW * scale;
+    const drawH = srcH * scale;
+    const dx = (512 - drawW) / 2;
+    const dy = (512 - drawH) / 2;
+    ctx.drawImage(drawSource, dx, dy, drawW, drawH);
+  }
   ctx.restore();
 
   drawCaptionOnCanvas(ctx, params.caption, params.captionPosition);
@@ -384,10 +392,21 @@ function uint8ToBlob(bytes: Uint8Array, type: string): Blob {
 function buildSquareFilter(
   cropMode: CropMode,
   bgColor: string,
+  visualWidth: number,
+  visualHeight: number,
+  cropBox?: SquareCropBox,
   fps?: number
 ): string {
   const fpsPart = fps ? `,fps=${fps}` : "";
   if (cropMode === "cover") {
+    if (visualWidth > 0 && visualHeight > 0) {
+      const { cropX, cropY, cropSizePx } = computeSquareCropRect(
+        visualWidth,
+        visualHeight,
+        cropBox
+      );
+      return `crop=${cropSizePx}:${cropSizePx}:${cropX}:${cropY},scale=512:512:flags=lanczos${fpsPart}`;
+    }
     return `scale=512:512:force_original_aspect_ratio=increase,crop=512:512${fpsPart}`;
   }
   return `scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=${bgColor}${fpsPart}`;
@@ -419,8 +438,8 @@ export function validateExportInputs(
   settings: StickerProjectSettings
 ): string[] {
   const errors: string[] = [];
-  if (!visual) errors.push("Please select an image, GIF, or video in Step 1.");
-  if (!audio) errors.push("Please keep your video's audio or pick a sound in Step 2.");
+  if (!visual) errors.push("Choose an image, GIF, or video clip above.");
+  if (!audio) errors.push("Keep video audio, upload audio, or pick a sound.");
 
   const duration = Number(
     (settings.audioEndSec - settings.audioStartSec).toFixed(2)
@@ -477,6 +496,7 @@ export async function exportSynchronizedStickerBundle(params: {
   const coverJpgBytes = await renderSquareCanvasFrame({
     visual,
     cropMode: settings.cropMode,
+    cropBox: settings.cropBox,
     bgCss: mp4Css,
     caption: settings.caption,
     captionPosition: settings.captionPosition,
@@ -516,6 +536,7 @@ export async function exportSynchronizedStickerBundle(params: {
     const mp4CanvasBytes = await renderSquareCanvasFrame({
       visual,
       cropMode: settings.cropMode,
+      cropBox: settings.cropBox,
       bgCss: mp4Css,
       caption: settings.caption,
       captionPosition: settings.captionPosition,
@@ -524,6 +545,7 @@ export async function exportSynchronizedStickerBundle(params: {
     const webpCanvasBytes = await renderSquareCanvasFrame({
       visual,
       cropMode: settings.cropMode,
+      cropBox: settings.cropBox,
       bgCss: webpCss,
       caption: settings.caption,
       captionPosition: settings.captionPosition,
@@ -542,6 +564,7 @@ export async function exportSynchronizedStickerBundle(params: {
         renderSquareCanvasFrame({
           visual,
           cropMode: settings.cropMode,
+          cropBox: settings.cropBox,
           bgCss: mp4Css,
           caption: settings.caption,
           captionPosition: settings.captionPosition,
@@ -552,6 +575,7 @@ export async function exportSynchronizedStickerBundle(params: {
         renderSquareCanvasFrame({
           visual,
           cropMode: settings.cropMode,
+          cropBox: settings.cropBox,
           bgCss: webpCss,
           caption: settings.caption,
           captionPosition: settings.captionPosition,
@@ -785,6 +809,9 @@ export async function exportSynchronizedStickerBundle(params: {
       const mp4FilterBase = `${buildSquareFilter(
         settings.cropMode,
         mp4Hex,
+        visual.width,
+        visual.height,
+        settings.cropBox,
         24
       )},setpts=PTS-STARTPTS`;
 
@@ -942,6 +969,9 @@ export async function exportSynchronizedStickerBundle(params: {
         const webpFilterBase = `${buildSquareFilter(
           settings.cropMode,
           webpHex,
+          visual.width,
+          visual.height,
+          settings.cropBox,
           tier.fps
         )},setpts=PTS-STARTPTS,format=rgba`;
 

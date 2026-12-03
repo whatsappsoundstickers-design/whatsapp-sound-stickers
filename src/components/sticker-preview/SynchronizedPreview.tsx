@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
 import {
   Pause,
   Play,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { AudioInput, StickerProjectSettings, VisualInput } from "@/types/sticker";
 import { renderProcessedAudioWav } from "@/lib/audio/effects";
+import { computeCropPercentages } from "@/lib/canvas/crop";
 import { computeMotionTransform } from "@/lib/canvas/motion";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
@@ -18,6 +19,9 @@ interface SynchronizedPreviewProps {
   audio: AudioInput | null;
   settings: StickerProjectSettings;
   embedded?: boolean;
+  onTimeUpdate?: (sec: number) => void;
+  onPlayStateChange?: (playing: boolean) => void;
+  previewControlRef?: React.Ref<{ toggle: () => void } | null>;
 }
 
 function getBgClass(bg: StickerProjectSettings["background"]): string {
@@ -43,6 +47,9 @@ export function SynchronizedPreview({
   audio,
   settings,
   embedded = false,
+  onTimeUpdate,
+  onPlayStateChange,
+  previewControlRef,
 }: SynchronizedPreviewProps) {
   const { t } = useI18n();
   const [isPlaying, setIsPlaying] = useState(false);
@@ -147,14 +154,19 @@ export function SynchronizedPreview({
 
       await audioEl.play();
       setIsPlaying(true);
+      onPlayStateChange?.(true);
 
       const tick = () => {
         if (!audioElRef.current) return;
         const t = audioElRef.current.currentTime;
-        setCurrentTime(Math.min(clipDuration, t));
+        const clamped = Math.min(clipDuration, t);
+        setCurrentTime(clamped);
+        onTimeUpdate?.(clamped);
         if (audioElRef.current.ended || t >= clipDuration) {
           setIsPlaying(false);
+          onPlayStateChange?.(false);
           setCurrentTime(0);
+          onTimeUpdate?.(0);
           if (videoRef.current) {
             videoRef.current.pause();
             videoRef.current.currentTime = settings.videoStartSec;
@@ -173,15 +185,25 @@ export function SynchronizedPreview({
     if (isPlaying) {
       cleanupPlayback();
       setIsPlaying(false);
+      onPlayStateChange?.(false);
     } else {
       void startSynchronized(currentTime >= clipDuration - 0.05 ? 0 : currentTime);
     }
   };
 
+  useImperativeHandle(previewControlRef, () => ({
+    toggle: togglePlay,
+  }));
+
   const handleRestart = () => {
     setCurrentTime(0);
     void startSynchronized(0);
   };
+
+  const cropPct =
+    visual && settings.cropMode === "cover"
+      ? computeCropPercentages(visual.width, visual.height, settings.cropBox)
+      : null;
 
   return (
     <div className={embedded ? "min-w-0 space-y-3" : "studio-panel min-w-0 p-4 sm:p-5"}>
@@ -192,50 +214,82 @@ export function SynchronizedPreview({
               4
             </span>
           )}
-          <h3 className="font-[var(--font-display)] text-sm font-bold uppercase tracking-wide text-slate-600">
-            {t.step4Title}
+          <h3 className="font-[var(--font-display)] text-xs font-extrabold uppercase tracking-wide text-[#17172D]/70">
+            STICKER PREVIEW (512×512)
           </h3>
         </div>
-        <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200/80">
-          512×512 • {clipDuration.toFixed(1)}s
+        <span className="rounded-full border border-[#075E54]/25 bg-[#A8E6C2]/60 px-2.5 py-0.5 text-[11px] font-bold text-[#075E54]">
+          WhatsApp Format • {clipDuration.toFixed(1)}s
         </span>
       </div>
 
       {/* 512x512 Square Canvas Preview */}
       <div
-        className={`relative mx-auto aspect-square w-full max-w-[240px] overflow-hidden rounded-2xl border border-white shadow-md shadow-slate-900/8 ring-1 ring-slate-200/80 sm:max-w-[280px] ${getBgClass(
+        className={`relative mx-auto aspect-square w-full max-w-[240px] overflow-hidden rounded-2xl border-2 border-[#17172D]/15 shadow-md shadow-slate-900/8 sm:max-w-[270px] ${getBgClass(
           settings.background
         )}`}
       >
         {visual ? (
-          visual.kind === "video" ? (
-            <video
-              ref={videoRef}
-              src={visual.objectUrl}
-              muted
-              playsInline
-              loop
-              className={`h-full w-full ${
-                settings.cropMode === "cover" ? "object-cover" : "object-contain"
-              }`}
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={visual.objectUrl}
-              alt="Sticker preview"
-              style={
-                activeMotion
-                  ? {
-                      transform: `translate(${(activeMotion.translateX / 512) * 100}%, ${(activeMotion.translateY / 512) * 100}%) scale(${activeMotion.scale}) rotate(${activeMotion.rotateDeg}deg)`,
-                    }
-                  : undefined
-              }
-              className={`h-full w-full ${
-                settings.cropMode === "cover" ? "object-cover" : "object-contain"
-              } ${!activeMotion && isPlaying ? "scale-[1.03] transition-transform" : ""}`}
-            />
-          )
+          <div
+            style={
+              activeMotion
+                ? {
+                    transform: `translate(${(activeMotion.translateX / 512) * 100}%, ${(activeMotion.translateY / 512) * 100}%) scale(${activeMotion.scale}) rotate(${activeMotion.rotateDeg}deg)`,
+                  }
+                : undefined
+            }
+            className={`relative h-full w-full ${
+              !activeMotion && isPlaying ? "scale-[1.03] transition-transform" : ""
+            }`}
+          >
+            {visual.kind === "video" ? (
+              <video
+                ref={videoRef}
+                src={visual.objectUrl}
+                muted
+                playsInline
+                loop
+                style={
+                  cropPct
+                    ? {
+                        width: `${cropPct.imgWidthPct}%`,
+                        height: `${cropPct.imgHeightPct}%`,
+                        left: `${cropPct.imgLeftPct}%`,
+                        top: `${cropPct.imgTopPct}%`,
+                        maxWidth: "none",
+                      }
+                    : undefined
+                }
+                className={
+                  cropPct
+                    ? "absolute object-fill"
+                    : "h-full w-full object-contain"
+                }
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={visual.objectUrl}
+                alt="Sticker preview"
+                style={
+                  cropPct
+                    ? {
+                        width: `${cropPct.imgWidthPct}%`,
+                        height: `${cropPct.imgHeightPct}%`,
+                        left: `${cropPct.imgLeftPct}%`,
+                        top: `${cropPct.imgTopPct}%`,
+                        maxWidth: "none",
+                      }
+                    : undefined
+                }
+                className={
+                  cropPct
+                    ? "absolute object-fill"
+                    : "h-full w-full object-contain"
+                }
+              />
+            )}
+          </div>
         ) : (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">
             <span

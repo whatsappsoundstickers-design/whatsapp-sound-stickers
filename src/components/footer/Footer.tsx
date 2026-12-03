@@ -18,7 +18,7 @@ export function Footer() {
 
   return (
     <footer className="border-t-[3px] border-[#17172D] bg-[#17172D] text-[#FFF9EC]">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-1">
             <Link href={homeBase} className="inline-flex items-center gap-2.5">

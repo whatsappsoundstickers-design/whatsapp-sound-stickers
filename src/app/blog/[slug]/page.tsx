@@ -13,6 +13,19 @@ import { BLOG_ARTICLES } from "@/lib/seo/content-data";
 import { EditorialPage } from "@/components/seo/EditorialPage";
 import { SITE_CONFIG } from "@/lib/seo/site-config";
 
+function resolveSectionId(
+  explicitId: string | undefined,
+  heading: string,
+  idx: number
+): string {
+  if (explicitId && explicitId.trim()) return explicitId.trim();
+  const slug = heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return slug || `section-${idx + 1}`;
+}
+
 export function generateStaticParams() {
   return BLOG_ARTICLES.map((a) => ({ slug: a.slug }));
 }
@@ -126,13 +139,54 @@ export default async function BlogArticlePage({
         />
       )}
       <div className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#3155E8] hover:underline"
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#3155E8] hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            All Guides &amp; Tutorials
+          </Link>
+          <Link
+            href="/#studio"
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#17172D] bg-[#FFD43B] px-3 py-1 text-xs font-extrabold text-[#17172D] hover:bg-[#f5c828]"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Open Studio
+          </Link>
+        </div>
+
+        <nav
+          aria-label="In this guide"
+          className="mt-3 flex flex-wrap items-center gap-1.5 rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-2.5 text-xs"
         >
-          <ArrowLeft className="h-4 w-4" />
-          All Guides &amp; Tutorials
-        </Link>
+          <span className="shrink-0 px-1.5 font-extrabold uppercase tracking-wide text-[#17172D]/60">
+            In this guide:
+          </span>
+          {article.sections.map((sec, idx) => {
+            const secId = resolveSectionId(sec.id, sec.heading, idx);
+            return (
+              <a
+                key={secId}
+                href={`#${secId}`}
+                className="shrink-0 rounded-full border border-[#17172D]/15 bg-white px-3 py-1 font-bold text-[#17172D] transition-colors hover:bg-[#FFD43B]/45"
+              >
+                {idx + 1}.{" "}
+                {sec.heading.length > 34
+                  ? `${sec.heading.slice(0, 32)}…`
+                  : sec.heading}
+              </a>
+            );
+          })}
+          {article.faqs?.length ? (
+            <a
+              href="#guide-faqs"
+              className="shrink-0 rounded-full border border-[#17172D]/15 bg-white px-3 py-1 font-bold text-[#17172D] transition-colors hover:bg-[#FFD43B]/45"
+            >
+              FAQs
+            </a>
+          ) : null}
+        </nav>
       </div>
 
       <EditorialPage
@@ -177,10 +231,12 @@ export default async function BlogArticlePage({
           </ul>
         </div>
 
-        {article.sections.map((sec) => (
+        {article.sections.map((sec, idx) => {
+          const secId = resolveSectionId(sec.id, sec.heading, idx);
+          return (
           <section
-            key={sec.id || sec.heading}
-            id={sec.id}
+            key={secId}
+            id={secId}
             className="space-y-3 scroll-mt-24 pt-2"
           >
             <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D] sm:text-2xl">
@@ -329,10 +385,11 @@ export default async function BlogArticlePage({
               </div>
             )}
           </section>
-        ))}
+          );
+        })}
 
         {article.faqs && article.faqs.length > 0 && (
-          <section className="space-y-3 pt-2">
+          <section id="guide-faqs" className="space-y-3 scroll-mt-24 pt-2">
             <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D] sm:text-2xl">
               Frequently Asked Questions
             </h2>
