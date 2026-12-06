@@ -5,6 +5,7 @@ import path from "node:path";
 import makeWASocket, {
   DisconnectReason,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   generateMessageIDV2,
   prepareWAMessageMedia,
   useMultiFileAuthState,
@@ -43,8 +44,68 @@ let latestQrString = null;
 let lastQrUpdatedAt = null;
 let sessionStatus = "starting";
 let lastStatusDetail = "Initializing WhatsApp session...";
+let activeWaWebVersion = null;
+let lastKnownWaWebVersion = null;
 let sessionGeneration = 0;
 let reconnectTimer = null;
+let consecutive405Count = 0;
+
+function formatVersion(version) {
+  return Array.isArray(version) ? version.join(".") : "default";
+}
+
+async function resolveWhatsAppWebVersion() {
+  const envOverride = (process.env.WA_WEB_VERSION || "").trim();
+  const envMatch = envOverride.match(/^(\d+)[.,](\d+)[.,](\d+)$/);
+  if (envMatch) {
+    return {
+      version: [Number(envMatch[1]), Number(envMatch[2]), Number(envMatch[3])],
+      source: "env",
+    };
+  }
+
+  try {
+    const waWeb = await fetchLatestWaWebVersion({ timeout: 10000 });
+    if (waWeb?.isLatest && Array.isArray(waWeb?.version)) {
+      lastKnownWaWebVersion = waWeb.version;
+      return { version: waWeb.version, source: "wa-web" };
+    }
+    console.warn(
+      "[Operator Worker] fetchLatestWaWebVersion returned stale/fallback:",
+      waWeb?.error?.message || waWeb?.error || "isLatest=false"
+    );
+  } catch (err) {
+    console.warn(
+      "[Operator Worker] fetchLatestWaWebVersion error:",
+      err?.message || err
+    );
+  }
+
+  if (Array.isArray(lastKnownWaWebVersion)) {
+    return { version: lastKnownWaWebVersion, source: "wa-web-cached" };
+  }
+
+  try {
+    const baileysVer = await fetchLatestBaileysVersion({ timeout: 8000 });
+    if (baileysVer?.isLatest && Array.isArray(baileysVer?.version)) {
+      return { version: baileysVer.version, source: "baileys-latest" };
+    }
+    console.warn(
+      "[Operator Worker] fetchLatestBaileysVersion unavailable:",
+      baileysVer?.error?.message || baileysVer?.error || "isLatest=false"
+    );
+  } catch (err) {
+    console.warn(
+      "[Operator Worker] fetchLatestBaileysVersion error:",
+      err?.message || err
+    );
+  }
+
+  console.warn(
+    "[Operator Worker] Live WA Web version lookups failed; falling back to Baileys bundled default."
+  );
+  return { version: null, source: "bundled-default" };
+}
 
 function clearAuthStateDirectory(authDir) {
   if (!fs.existsSync(authDir)) return;
@@ -115,24 +176,23 @@ async function startWhatsAppOperatorSession() {
   try {
     fs.mkdirSync(AUTH_DIR, { recursive: true });
     const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
-    const versionInfo = await fetchLatestBaileysVersion().catch((err) => {
-      console.warn(
-        "[Operator Worker] fetchLatestBaileysVersion fallback:",
-        err?.message || err
-      );
-      return null;
-    });
+    const resolvedVersion = await resolveWhatsAppWebVersion();
 
     if (myGen !== sessionGeneration) return;
 
+    activeWaWebVersion = resolvedVersion.version;
     const socketOptions = {
       auth: state,
       printQRInTerminal: false,
       browser: ["SoundStickersPublisher", "Chrome", "1.0.0"],
     };
-    if (Array.isArray(versionInfo?.version)) {
-      socketOptions.version = versionInfo.version;
+    if (Array.isArray(resolvedVersion.version)) {
+      socketOptions.version = resolvedVersion.version;
     }
+
+    console.log(
+      `[Operator Worker] Connecting with WA Web version ${formatVersion(activeWaWebVersion)} (source=${resolvedVersion.source})`
+    );
 
     const activeSock = makeWASocket(socketOptions);
     sock = activeSock;
@@ -146,6 +206,7 @@ async function startWhatsAppOperatorSession() {
       if (myGen !== sessionGeneration) return;
       const { connection, lastDisconnect, qr } = update;
       if (qr) {
+        consecutive405Count = 0;
         latestQrString = qr;
         lastQrUpdatedAt = new Date().toISOString();
         sessionStatus = "qr_ready";
@@ -156,6 +217,7 @@ async function startWhatsAppOperatorSession() {
         qrcodeTerminal.generate(qr, { small: true });
       }
       if (connection === "open") {
+        consecutive405Count = 0;
         latestQrString = null;
         lastQrUpdatedAt = null;
         whatsappConnected = true;
@@ -176,6 +238,7 @@ async function startWhatsAppOperatorSession() {
           code === DisconnectReason.multideviceMismatch;
 
         if (shouldClearAuth) {
+          consecutive405Count = 0;
           latestQrString = null;
           clearAuthStateDirectory(AUTH_DIR);
           sessionStatus = "reconnecting";
@@ -184,13 +247,31 @@ async function startWhatsAppOperatorSession() {
             `[Operator Worker] Disconnected (code=${code}). Cleared stale auth state; regenerating fresh QR in 2s.`
           );
           scheduleSessionRestart(2000);
-        } else {
-          sessionStatus = "reconnecting";
-          lastStatusDetail = `Disconnected (code=${code ?? "unknown"}${rawErrMsg ? `: ${rawErrMsg}` : ""}); reconnecting in 4s...`;
-          console.warn(
-            `[Operator Worker] Disconnected (code=${code}). Reconnecting in 4s.`
+        } else if (code === 405) {
+          lastKnownWaWebVersion = null;
+          consecutive405Count += 1;
+          // Exponential backoff (15s -> 30s -> 60s -> 120s -> 240s) prevents IP rate-limiting on rejected handshakes.
+          const delayMs = Math.min(
+            300000,
+            15000 * Math.pow(2, Math.min(consecutive405Count - 1, 4))
           );
-          scheduleSessionRestart(4000);
+          const delaySec = Math.round(delayMs / 1000);
+          sessionStatus = "reconnecting";
+          lastStatusDetail = `Disconnected (code=405, waWeb=${formatVersion(activeWaWebVersion)}${rawErrMsg ? `: ${rawErrMsg}` : ""}); reconnecting in ${delaySec}s...`;
+          console.warn(
+            `[Operator Worker] Disconnected (code=405, waWeb=${formatVersion(activeWaWebVersion)}). Reconnecting in ${delaySec}s.`
+          );
+          scheduleSessionRestart(delayMs);
+        } else {
+          consecutive405Count = 0;
+          const delayMs = code === DisconnectReason.restartRequired ? 1500 : 4000;
+          const delaySec = Number((delayMs / 1000).toFixed(1));
+          sessionStatus = "reconnecting";
+          lastStatusDetail = `Disconnected (code=${code ?? "unknown"}${rawErrMsg ? `: ${rawErrMsg}` : ""}); reconnecting in ${delaySec}s...`;
+          console.warn(
+            `[Operator Worker] Disconnected (code=${code}). Reconnecting in ${delaySec}s.`
+          );
+          scheduleSessionRestart(delayMs);
         }
       }
     });
@@ -206,6 +287,11 @@ async function startWhatsAppOperatorSession() {
 }
 
 function resetWhatsAppOperatorSession() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  consecutive405Count = 0;
   latestQrString = null;
   lastQrUpdatedAt = null;
   whatsappConnected = false;
@@ -399,6 +485,7 @@ const server = http.createServer(async (req, res) => {
         hasQr: Boolean(latestQrString),
         lastQrUpdatedAt,
         lastStatusDetail,
+        waWebVersion: formatVersion(activeWaWebVersion),
         channelJidConfigured: Boolean(resolvedChannelJid),
         channelUrl: CHANNEL_URL || null,
         queue: publishQueue.getHealthStats(),
