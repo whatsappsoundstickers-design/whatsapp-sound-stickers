@@ -319,6 +319,32 @@ export function ExportDeliveryStep({
             </div>
           )}
 
+          {(channelStatus.configured || channelStatus.workerOnline) && (
+            <button
+              type="button"
+              onClick={() => setShowChannelModal(true)}
+              className={`flex w-full items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-center text-sm font-bold shadow-xs transition-colors ${
+                channelStatus.workerOnline
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100"
+                  : "border-amber-200 bg-amber-50/80 text-amber-950 hover:bg-amber-100"
+              }`}
+            >
+              <Radio
+                className={`h-4 w-4 shrink-0 ${
+                  channelStatus.workerOnline
+                    ? "text-emerald-700"
+                    : "text-amber-700"
+                }`}
+              />
+              <span>Post to WhatsApp Channel &amp; Forward</span>
+              {!channelStatus.workerOnline && (
+                <span className="shrink-0 rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                  Reconnecting
+                </span>
+              )}
+            </button>
+          )}
+
           {/* Primary SEND TO WHATSAPP */}
           <button
             type="button"
@@ -411,32 +437,6 @@ export function ExportDeliveryStep({
               </span>
             </button>
           </div>
-
-          {(channelStatus.configured || channelStatus.workerOnline) && (
-            <button
-              type="button"
-              onClick={() => setShowChannelModal(true)}
-              className={`flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-colors ${
-                channelStatus.workerOnline
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
-                  : "border-amber-200 bg-amber-50/80 text-amber-950 hover:bg-amber-100"
-              }`}
-            >
-              <Radio
-                className={`h-4 w-4 ${
-                  channelStatus.workerOnline
-                    ? "text-emerald-700"
-                    : "text-amber-700"
-                }`}
-              />
-              <span>Post to WhatsApp Channel & Forward</span>
-              {!channelStatus.workerOnline && (
-                <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-900">
-                  Reconnecting
-                </span>
-              )}
-            </button>
-          )}
 
           {/* Collapsible Extra Files & Technical Details */}
           <div className="rounded-xl border border-slate-200 bg-slate-50/60">

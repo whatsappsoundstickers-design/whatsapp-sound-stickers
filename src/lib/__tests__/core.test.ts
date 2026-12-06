@@ -481,3 +481,15 @@ test("Square crop math bounds square coordinates inside arbitrary portrait/lands
   assert.equal(pct.imgWidthPct, 200);
   assert.equal(pct.imgLeftPct, -50);
 });
+
+test("Export delivery places Channel publish button between Remake Sticker and Send to WhatsApp", () => {
+  const deliverySrc = fs.readFileSync(
+    path.join(process.cwd(), "src/components/export/ExportDeliveryStep.tsx"),
+    "utf8"
+  );
+  const remakeIdx = deliverySrc.indexOf("t.remakeBtn");
+  const channelBtnIdx = deliverySrc.indexOf("Post to WhatsApp Channel");
+  const sendIdx = deliverySrc.indexOf("t.sendWhatsAppBtn");
+  assert.ok(remakeIdx !== -1 && channelBtnIdx !== -1 && sendIdx !== -1);
+  assert.ok(remakeIdx < channelBtnIdx && channelBtnIdx < sendIdx);
+});
