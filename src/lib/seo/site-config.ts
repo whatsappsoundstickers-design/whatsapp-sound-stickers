@@ -11,16 +11,21 @@ function normalizeSiteUrl(raw?: string): string {
 
 export const SITE_CONFIG = {
   brandName: "SoundStickers Studio",
-  shortName: "WhatsApp Sound Stickers",
-  tagline: "Make Your Stickers Speak.",
+  shortName: "SoundStickers Studio",
+  tagline: "Audio Sticker Maker for WhatsApp",
   domain: "www.whatsappsoundstickers.com",
   url: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   email: "whatsappsoundstickers@gmail.com",
-  lastUpdatedIso: "2026-12-04",
+  lastUpdatedIso: "2026-12-08",
+  author: {
+    name: "Mohamed Rifky",
+    role: "Founder & Lead Developer, SoundStickers Studio",
+    bio: "Independent web developer specializing in client-side FFmpeg WebAssembly, Web Audio synthesis, and privacy-first browser media utilities.",
+  },
   description:
-    "Create WhatsApp sound stickers from photos, GIFs, and videos locally in your browser with FFmpeg WebAssembly and Web Audio — zero login or signup.",
+    "Create audio stickers for WhatsApp from photos, GIFs, and videos locally in your browser with FFmpeg WebAssembly and Web Audio — zero login or signup.",
   keywords: [
-    "WhatsApp Sound Stickers",
+    "SoundStickers Studio",
     "Browser Audio Sticker Studio",
     "Animated WebP Sticker Compressor",
     "Add Sound to Stickers",

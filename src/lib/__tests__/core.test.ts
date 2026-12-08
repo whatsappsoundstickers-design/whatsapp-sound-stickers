@@ -315,9 +315,23 @@ test("Site config, guides library, and FAQ meet canonical & editorial quality ch
   const staleUiLabels =
     /\b(?:Step\s+[1-5]|More\s+Tweaks|ready-made\s+sample|four\s+built-in\s+sample\s+cards|Huh\?\!\s*Cat|Comedy\s+Drum|Bruh\s+Moment|GG\s+Level\s+Up)\b/i;
 
-  assert.equal(BLOG_ARTICLES.length, 20);
+  assert.equal(SITE_CONFIG.shortName, "SoundStickers Studio");
+  assert.ok(SITE_CONFIG.author.name.length > 2);
+
+  assert.equal(BLOG_ARTICLES.length, 17);
+  const validSlugs = new Set(BLOG_ARTICLES.map((p) => p.slug));
   for (const post of BLOG_ARTICLES) {
     assert.ok(post.slug.length > 5);
+    for (const rel of post.relatedSlugs || []) {
+      assert.ok(validSlugs.has(rel), `Broken relatedSlug "${rel}" in ${post.slug}`);
+    }
+    if (post.cta?.secondaryHref?.startsWith("/blog/")) {
+      const targetSlug = post.cta.secondaryHref.replace(/^\/blog\//, "");
+      assert.ok(
+        validSlugs.has(targetSlug),
+        `Broken secondaryHref "${post.cta.secondaryHref}" in ${post.slug}`
+      );
+    }
     assert.ok(post.metaTitle && post.metaTitle.length <= 65, `${post.slug} metaTitle too long`);
     assert.ok(
       post.metaDescription && post.metaDescription.length <= 158,

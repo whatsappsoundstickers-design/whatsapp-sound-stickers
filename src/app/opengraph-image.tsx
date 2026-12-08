@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "WhatsApp Sound Stickers — Make Your Stickers Speak.";
+export const alt = "SoundStickers Studio — Audio Sticker Maker for WhatsApp";
 export const size = {
   width: 1200,
   height: 630,
@@ -89,7 +89,7 @@ export default function OpenGraphImage() {
             }}
           >
             <span>MAKE YOUR</span>
-            <span style={{ color: "#FFD43B" }}>WHATSAPP STICKERS</span>
+            <span style={{ color: "#FFD43B" }}>SOUND STICKERS</span>
             <span>SPEAK.</span>
           </div>
           <div

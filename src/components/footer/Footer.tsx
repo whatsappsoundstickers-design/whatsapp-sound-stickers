@@ -26,7 +26,7 @@ export function Footer() {
                 <Volume2 className="h-5 w-5 text-[#17172D]" strokeWidth={2.5} />
               </span>
               <span className="font-[var(--font-display)] text-lg font-extrabold text-white">
-                WhatsApp Sound Stickers
+                SoundStickers Studio
               </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-[#FFF9EC]/80">

@@ -1,6 +1,6 @@
-# WhatsApp Sound Stickers (www.whatsappsoundstickers.com)
+# SoundStickers Studio (www.whatsappsoundstickers.com)
 
-> Independent, browser-based WhatsApp Sound Sticker Maker with local FFmpeg WebAssembly processing, procedural Web Audio sound synthesis & voice filters, and transparent Android/iOS compatibility guides.
+> Independent browser-based audio sticker studio for WhatsApp with local FFmpeg WebAssembly processing, procedural Web Audio sound synthesis & voice filters, and transparent Android/iOS compatibility guides.
 
 ## Core Pages
 - /: Interactive Sound Sticker Studio (image, GIF, video + sound library, audio upload, or microphone recording -> synchronized 512x512 MP4, adaptive WebP <= 950 KB, OGG Opus, MP3, cover JPG).

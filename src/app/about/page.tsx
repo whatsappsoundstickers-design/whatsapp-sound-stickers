@@ -4,7 +4,7 @@ import { EditorialPage } from "@/components/seo/EditorialPage";
 import { SITE_CONFIG } from "@/lib/seo/site-config";
 
 export const metadata: Metadata = {
-  title: "About WhatsApp Sound Stickers Studio",
+  title: "About SoundStickers Studio",
   description:
     "Learn how SoundStickers Studio processes images, GIFs, videos, and synthesized sound effects 100% locally in your browser with honest compatibility guidance.",
   alternates: { canonical: "/about" },
@@ -124,12 +124,26 @@ export default function AboutPage() {
       </p>
 
       <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#17172D]">
-        5. Editorial Principles, Independence &amp; Support
+        5. Creator, Editorial Principles &amp; Independence
       </h2>
+      <div className="rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-4 sm:p-5">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#3155E8]">
+          Creator &amp; Maintainer
+        </p>
+        <p className="mt-1 font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">
+          {SITE_CONFIG.author.name}
+        </p>
+        <p className="text-xs font-bold text-[#17172D]/70">
+          {SITE_CONFIG.author.role}
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-[#17172D]/85">
+          {SITE_CONFIG.author.bio}
+        </p>
+      </div>
       <p>
         Our tutorials and technical references are written and updated alongside
         actual code changes across Chrome, Safari, Firefox, and Edge. Whenever
-        adaptive WebP compression tiers, clip timing bounds, or WhatsApp share
+        adaptive WebP compression tiers, clip timing bounds, or mobile share
         capabilities change, we update both our encoder logic and public guides.
       </p>
       <p>

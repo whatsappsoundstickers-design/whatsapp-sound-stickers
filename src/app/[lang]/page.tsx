@@ -7,7 +7,6 @@ import {
   isSupportedLocale,
 } from "@/lib/i18n/locales";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { buildHomeAlternates } from "@/lib/seo/hreflang";
 
 export function generateStaticParams() {
   return NON_DEFAULT_LOCALES.map((lang) => ({ lang }));
@@ -26,7 +25,11 @@ export async function generateMetadata({
   return {
     title: dict.metaTitle,
     description: dict.metaDescription,
-    alternates: buildHomeAlternates(lang),
+    alternates: { canonical: "/" },
+    robots: {
+      index: false,
+      follow: true,
+    },
     openGraph: {
       title: dict.metaTitle,
       description: dict.metaDescription,

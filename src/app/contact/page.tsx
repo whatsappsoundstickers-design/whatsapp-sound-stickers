@@ -8,7 +8,7 @@ import { SITE_CONFIG } from "@/lib/seo/site-config";
 export const metadata: Metadata = {
   title: "Contact Us & Copyright Takedown Inquiries",
   description:
-    "Contact WhatsApp Sound Stickers for browser troubleshooting, privacy/GDPR deletion requests, editorial feedback, or copyright/DMCA takedown notices.",
+    "Contact SoundStickers Studio for browser troubleshooting, privacy/GDPR deletion requests, editorial feedback, or copyright/DMCA takedown notices.",
   alternates: { canonical: "/contact" },
 };
 

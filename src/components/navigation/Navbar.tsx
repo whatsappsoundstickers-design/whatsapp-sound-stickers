@@ -18,7 +18,7 @@ const GUIDE_MENU_ITEMS = [
   {
     href: "/blog",
     title: "All Guides & Tutorials",
-    desc: "Browse all 20 step-by-step articles",
+    desc: "Browse all 17 technical guides",
   },
   {
     href: "/blog/how-to-make-whatsapp-sound-stickers-browser",
@@ -89,7 +89,7 @@ export function Navbar() {
         <Link
           href={homeBase}
           className="flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-none"
-          aria-label="WhatsApp Sound Stickers Home"
+          aria-label="SoundStickers Studio Home"
         >
           <span className="flex h-9 w-9 -rotate-3 items-center justify-center rounded-xl border-2 border-[#17172D] bg-[#FFD43B] shadow-[2px_2px_0px_#17172D]">
             <Volume2 className="h-5 w-5 text-[#17172D]" strokeWidth={2.5} />

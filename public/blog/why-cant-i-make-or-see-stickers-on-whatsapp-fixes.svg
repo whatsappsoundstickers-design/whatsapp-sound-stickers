@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="t-cant d-cant">
+  <title id="t-cant">Why You Cannot Make or See Stickers on WhatsApp and How to Fix It</title>
+  <desc id="d-cant">Diagnostic checklist diagram covering outdated apps, iOS 16+ requirements, keyboard tray toggles, storage limits, and browser-based fallback sticker creation.</desc>
+  <defs><style>.label{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#17172D}.muted{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#475569}</style></defs>
+  <rect width="880" height="420" rx="20" fill="#FFFDF8"/>
+  <rect x="16" y="16" width="848" height="388" rx="16" fill="#FFF9EC" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="190" y="34" width="500" height="32" rx="16" fill="#FFD43B" stroke="#17172D" stroke-width="2"/>
+  <text x="440" y="55" text-anchor="middle" class="label" font-size="13" font-weight="800">TROUBLESHOOTING CHECKLIST • MISSING STICKER MAKER &amp; TRAY</text>
+  <text x="440" y="96" text-anchor="middle" class="label" font-size="21" font-weight="800">Why Can't I Make or See Stickers on WhatsApp? (Fixes)</text>
+
+  <rect x="44" y="128" width="250" height="224" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="62" y="146" width="142" height="26" rx="13" fill="#FFEBF3" stroke="#17172D" stroke-width="1.5"/>
+  <text x="133" y="164" text-anchor="middle" class="label" font-size="11" font-weight="800">IPHONE / IOS CHECKS</text>
+  <text x="62" y="196" class="label" font-size="15" font-weight="800">OS &amp; Keyboard</text>
+  <text x="62" y="222" class="muted" font-size="12">• Built-in cutout needs iOS 16+</text>
+  <text x="62" y="246" class="muted" font-size="12">• Enable Stickers in Keyboard</text>
+  <text x="62" y="270" class="muted" font-size="12">• Update via Apple App Store</text>
+  <text x="62" y="294" class="muted" font-size="12">• Tap folded-page icon in chat</text>
+  <rect x="62" y="312" width="214" height="26" rx="8" fill="#FFF3D6"/>
+  <text x="169" y="329" text-anchor="middle" class="label" font-size="11" font-weight="700">Older iOS? Use Browser Studio</text>
+
+  <rect x="315" y="128" width="250" height="224" rx="16" fill="#FFFFFF" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="333" y="146" width="150" height="26" rx="13" fill="#A8E6C2" stroke="#17172D" stroke-width="1.5"/>
+  <text x="408" y="164" text-anchor="middle" class="label" font-size="11" font-weight="800">ANDROID &amp; WEB CHECKS</text>
+  <text x="333" y="196" class="label" font-size="15" font-weight="800">Cache &amp; Permissions</text>
+  <text x="333" y="222" class="muted" font-size="12">• Clear WhatsApp app cache</text>
+  <text x="333" y="246" class="muted" font-size="12">• Free &gt; 500 MB phone storage</text>
+  <text x="333" y="270" class="muted" font-size="12">• Tap Emoji → Sticker tab</text>
+  <text x="333" y="294" class="muted" font-size="12">• Check Media &amp; Photos access</text>
+  <rect x="333" y="312" width="214" height="26" rx="8" fill="#E7F9EE"/>
+  <text x="440" y="329" text-anchor="middle" class="label" font-size="11" font-weight="700">Never Clear Data Without Backup</text>
+
+  <rect x="586" y="128" width="250" height="224" rx="16" fill="#3155E8" stroke="#17172D" stroke-width="2.5"/>
+  <rect x="604" y="146" width="166" height="26" rx="13" fill="#FFD43B" stroke="#17172D" stroke-width="1.5"/>
+  <text x="687" y="164" text-anchor="middle" class="label" font-size="11" font-weight="800">INSTANT FALLBACK</text>
+  <text x="604" y="196" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="15" font-weight="800">Create in Any Browser</text>
+  <text x="604" y="222" fill="#E0E7FF" font-family="system-ui,sans-serif" font-size="12">✓ Works on older Android/iOS</text>
+  <text x="604" y="246" fill="#E0E7FF" font-family="system-ui,sans-serif" font-size="12">✓ Crop 512×512 + add motion</text>
+  <text x="604" y="270" fill="#E0E7FF" font-family="system-ui,sans-serif" font-size="12">✓ Add SFX or 10s voice clip</text>
+  <text x="604" y="294" fill="#E0E7FF" font-family="system-ui,sans-serif" font-size="12">✓ Zero login or app installs</text>
+  <rect x="604" y="312" width="214" height="26" rx="8" fill="#A8E6C2"/>
+  <text x="711" y="329" text-anchor="middle" class="label" font-size="11" font-weight="800">SoundStickers Studio Web App</text>
+
+  <text x="440" y="386" text-anchor="middle" class="muted" font-size="12" font-weight="600">SoundStickers Studio (www.whatsappsoundstickers.com) — Sticker Tray Diagnostics</text>
+</svg>

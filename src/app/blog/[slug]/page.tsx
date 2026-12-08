@@ -101,8 +101,9 @@ export default async function BlogArticlePage({
       ? `${SITE_CONFIG.url}${article.image}`
       : `${SITE_CONFIG.url}/opengraph-image`,
     author: {
-      "@type": "Organization",
-      name: `${SITE_CONFIG.shortName} Editorial Team`,
+      "@type": "Person",
+      name: SITE_CONFIG.author.name,
+      url: `${SITE_CONFIG.url}/about`,
     },
     publisher: {
       "@type": "Organization",
@@ -454,6 +455,28 @@ export default async function BlogArticlePage({
             )}
           </div>
         </div>
+
+        <aside className="mt-6 rounded-2xl border-2 border-[#17172D] bg-[#FFF9EC] p-4 sm:p-5">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#3155E8]">
+            Written &amp; Tested By
+          </p>
+          <p className="mt-1 font-[var(--font-display)] text-base font-extrabold text-[#17172D]">
+            {SITE_CONFIG.author.name}{" "}
+            <span className="font-sans text-xs font-semibold text-[#17172D]/70">
+              — {SITE_CONFIG.author.role}
+            </span>
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#17172D]/85 sm:text-sm">
+            {SITE_CONFIG.author.bio}{" "}
+            <Link href="/about" className="font-bold text-[#3155E8] underline">
+              About SoundStickers Studio
+            </Link>{" "}
+            •{" "}
+            <Link href="/contact" className="font-bold text-[#3155E8] underline">
+              Report an issue
+            </Link>
+          </p>
+        </aside>
 
         <section className="space-y-3 border-t-2 border-dashed border-[#17172D]/20 pt-5">
           <h2 className="font-[var(--font-display)] text-lg font-extrabold text-[#17172D]">

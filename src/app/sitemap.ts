@@ -1,14 +1,12 @@
 import type { MetadataRoute } from "next";
 import { BLOG_ARTICLES } from "@/lib/seo/content-data";
 import { SITE_CONFIG } from "@/lib/seo/site-config";
-import { NON_DEFAULT_LOCALES } from "@/lib/i18n/locales";
 
 const STATIC_LAST_MODIFIED = new Date(SITE_CONFIG.lastUpdatedIso);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
-    ...NON_DEFAULT_LOCALES.map((l) => `/${l}`),
     "/blog",
     "/faq",
     "/about",
