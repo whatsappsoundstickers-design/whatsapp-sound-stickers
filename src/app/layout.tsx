@@ -13,13 +13,6 @@ import { ConsentBanner } from "@/components/seo/ConsentBanner";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { SITE_CONFIG } from "@/lib/seo/site-config";
 
-const RAW_ADSENSE_ID = (
-  process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "ca-pub-9869163325207916"
-).trim();
-const VALID_ADSENSE_CLIENT_ID = /^ca-pub-\d{10,20}$/.test(RAW_ADSENSE_ID)
-  ? RAW_ADSENSE_ID
-  : "ca-pub-9869163325207916";
-
 const SYNC_LOCALE_ATTR_SCRIPT = `
 try {
   var p = window.location.pathname.split('/')[1];
@@ -76,13 +69,6 @@ export const metadata: Metadata = {
     ],
     apple: "/apple-icon",
   },
-  ...(VALID_ADSENSE_CLIENT_ID
-    ? {
-        other: {
-          "google-adsense-account": VALID_ADSENSE_CLIENT_ID,
-        },
-      }
-    : {}),
   alternates: {
     canonical: "/",
   },
@@ -118,13 +104,6 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{ __html: CONSENT_AND_TAG_INIT_SCRIPT }}
         />
-        {VALID_ADSENSE_CLIENT_ID && (
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${VALID_ADSENSE_CLIENT_ID}`}
-            crossOrigin="anonymous"
-          />
-        )}
       </head>
       <body className="flex min-h-screen flex-col bg-cream-dots text-[#17172D] antialiased">
         <I18nProvider>

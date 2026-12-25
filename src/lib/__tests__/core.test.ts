@@ -436,15 +436,14 @@ test("Site config, guides library, and FAQ meet canonical & editorial quality ch
     );
   }
 
-  assert.ok(layoutSrc.includes("ca-pub-9869163325207916"));
-  assert.ok(layoutSrc.includes("google-adsense-account"));
-  assert.ok(layoutSrc.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"));
-  const adsTxtPath = path.join(process.cwd(), "public/ads.txt");
-  assert.ok(fs.existsSync(adsTxtPath), "Missing public/ads.txt");
+  assert.equal(layoutSrc.includes("ca-pub-9869163325207916"), false);
+  assert.equal(layoutSrc.includes("google-adsense-account"), false);
   assert.equal(
-    fs.readFileSync(adsTxtPath, "utf8").trim(),
-    "google.com, pub-9869163325207916, DIRECT, f08c47fec0942fa0"
+    layoutSrc.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"),
+    false
   );
+  const adsTxtPath = path.join(process.cwd(), "public/ads.txt");
+  assert.equal(fs.existsSync(adsTxtPath), false, "Remove old public/ads.txt");
 });
 
 test("Video audio detection distinguishes audible waveforms from silent tracks and resolves container extensions", () => {
